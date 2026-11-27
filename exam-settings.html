@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="app-version" content="2026.11.14-S8">
+<html lang="en"><head><meta name="app-version" content="2026.11.26-S29">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Exam Settings</title>
@@ -46,10 +46,14 @@ input[readonly]{background:#f1f5f9;color:#475569}
 .preview{background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:10px;font-size:13px;font-weight:700;color:var(--navy);margin-top:10px;line-height:1.5}
 .wrow{display:flex;gap:8px;align-items:center;margin-top:6px}.wrow span{flex:1;font-weight:700;font-size:13px}.wrow input{width:100px;text-align:center}
 .grow{display:grid;grid-template-columns:70px 70px 70px 1fr 46px;gap:6px;align-items:center;margin-bottom:6px}
+.drow{display:grid;grid-template-columns:1fr 90px 46px;gap:6px;align-items:center;margin-bottom:6px}
+.dnote{background:#f5f3ff;border-left:4px solid var(--purple);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.45;margin:8px 0}
 .grow input{padding:8px;text-align:center}.grow input.rem{text-align:left}
 .xbtn{border:1px solid #fecaca;background:#fff;color:var(--red);border-radius:10px;min-height:46px;font-weight:900;cursor:pointer}
 .prow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .prow .full{grid-column:1/-1}
+.aline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.ax{min-width:46px;min-height:46px;border:none;border-radius:12px;background:#fee2e2;color:#c62828;font-weight:900;font-size:16px;cursor:pointer}
+.apanel{margin-top:10px;padding:10px;border:1.5px solid #90caf9;border-radius:12px;background:#f5faff}.box.flash{box-shadow:0 0 0 3px #ef6c00}
 .empty-note{text-align:center;color:var(--muted);padding:22px 10px;font-weight:700}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:100;background:#fff;border-top:1px solid var(--line);display:flex;gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px rgba(0,0,0,.08)}
 @media(min-width:761px){.tabs{left:50%;transform:translateX(-50%);right:auto;width:min(720px,calc(100% - 24px));bottom:12px;border-radius:999px;border:1px solid var(--line);padding:6px}}
@@ -84,6 +88,7 @@ input[readonly]{background:#f1f5f9;color:#475569}
   <div id="secReports" style="display:none"></div>
   <div id="secGrades" style="display:none"></div>
   <div id="secAreas" style="display:none"></div>
+  <div id="secResults" style="display:none"></div>
   <div id="secAssign" style="display:none"></div>
 </div>
 
@@ -92,6 +97,7 @@ input[readonly]{background:#f1f5f9;color:#475569}
   <button class="tabBtn" id="tab_reports" onclick="showSec('reports')"><span class="dot"></span><span class="tabIco">📄</span>Reports</button>
   <button class="tabBtn" id="tab_grades" onclick="showSec('grades')"><span class="dot"></span><span class="tabIco">🎯</span>Grades</button>
   <button class="tabBtn" id="tab_areas" onclick="showSec('areas')"><span class="dot"></span><span class="tabIco">🎨</span>Extras</button>
+  <button class="tabBtn" id="tab_results" onclick="showSec('results')"><span class="dot"></span><span class="tabIco">✅</span>Results</button>
   <button class="tabBtn" id="tab_assign" onclick="showSec('assign')"><span class="dot"></span><span class="tabIco">👩‍🏫</span>Access</button>
   <button class="tabBtn" onclick="goBack()"><span class="tabIco">⬅️</span>Back</button>
 </div>
@@ -116,22 +122,22 @@ function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/
 function $(id){ return document.getElementById(id); }
 function show(el, text, kind){ el.className = 'msg show ' + kind; el.innerText = text; }
 function hide(el){ el.className = 'msg'; }
-function goBack(){ window.location.href = 'admin.html?tab=last'; }
+function goBack(){ UI.goBack('admin.html?tab=last'); }
 function doLogout(){ try{ localStorage.clear(); }catch(e){} window.location.href = 'index.html'; }
 
 /* ===== state ===== */
-var ROWS = {exams:[], reports:[], grades:[], areas:[], letters:[], results:[], assign:[]};
+var ROWS = {exams:[], reports:[], grades:[], areas:[], letters:[], results:[], assign:[], divisions:[]};
 var SAVED = {};          // JSON of each section as last loaded/saved, to know what is unsaved
-var REF = {classes:[], subjects:[], teachers:[], hasMarks:false, problems:[]};
+var REF = {classes:[], levels:[], subjects:[], teachers:[], hasMarks:false, problems:[]};
 var CUR = 'exams';
-var SECS = ['exams', 'reports', 'grades', 'areas', 'letters', 'results', 'assign'];
+var SECS = ['exams', 'reports', 'grades', 'areas', 'letters', 'results', 'assign', 'divisions'];   // S29 (D): divisions live in the Grades tab
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
 function csv(v){ return String(v || '').split(',').map(x => x.trim()).filter(Boolean); }
 function dirty(sec){ return JSON.stringify(ROWS[sec]) !== SAVED[sec]; }
 function markDirty(){
   SECS.forEach(s => {
-    let tb = $('tab_' + s); if(tb) tb.classList.toggle('dirty', s === 'areas' ? (dirty('areas') || dirty('letters') || dirty('results')) : dirty(s));
+    let tb = $('tab_' + s); if(tb) tb.classList.toggle('dirty', s === 'areas' ? (dirty('areas') || dirty('letters')) : s === 'grades' ? (dirty('grades') || dirty('divisions')) : dirty(s));
     let p = $('pill_' + s); if(p){ p.className = 'pill ' + (dirty(s) ? 'p-dirty' : 'p-ok'); p.innerText = dirty(s) ? 'Unsaved changes' : 'Saved'; }
   });
 }
@@ -143,13 +149,15 @@ async function init(){
   $('wSub').innerText = 'Username: ' + USER.username.toUpperCase();
   $('avatarLetter').innerText = String(USER.name || USER.username).trim().charAt(0).toUpperCase();
   show($('gMsg'), 'Loading...', 'load');
+  let r = null;
   try{
-    let r = await apiGet('getexamsettings', {lite:1});
+    r = await apiGet('getexamsettings', {lite:1});
     if(!r.success){ show($('gMsg'), '❌ ' + (r.error || 'Could not load.') + (String(r.error || '').indexOf('Tab') > -1 ? ' Run EXAM_setupTabs in Apps Script first.' : ''), 'err'); return; }
     applyData(r, true);
   }catch(e){ show($('gMsg'), '❌ Network problem. Check internet and reload.', 'err'); return; }
   hide($('gMsg'));
-  showSec('exams');
+  if(r.finishing && r.finishing.length) show($('gMsg'), '⚠️ Classes still finishing the old session: ' + r.finishing.join(', ') + '. A change to the grade scale, the exam list or the report layouts also changes THEIR report cards. Print or save their report cards first if you change these now.', 'warn');   // S14
+  showSec((function(){ let q = new URLSearchParams(location.search).get('sec'); return SECS.indexOf(q) > -1 && $('tab_' + q) ? q : 'exams'; })());   // S23: ?sec=results
   loadProblems();
 }
 // the slow problem check runs after the page is already usable
@@ -163,7 +171,7 @@ async function loadProblems(){
   drawProblems();
 }
 function applyData(r, all, onlySec){
-  REF.classes = r.classes || []; REF.subjects = r.subjects || []; REF.teachers = r.teachers || [];
+  REF.classes = r.classes || []; REF.levels = r.levels || []; REF.subjects = r.subjects || []; REF.teachers = r.teachers || [];
   if(!r.lite){ REF.hasMarks = !!r.hasMarks; REF.problems = r.problems || []; }
   SECS.forEach(s => { if(all || s === onlySec) loadSection(s, r[s]); });
   drawProblems();
@@ -180,8 +188,9 @@ function showSec(sec){
   $('secReports').style.display = sec === 'reports' ? '' : 'none';
   $('secGrades').style.display = sec === 'grades' ? '' : 'none';
   $('secAreas').style.display = sec === 'areas' ? '' : 'none';
+  $('secResults').style.display = sec === 'results' ? '' : 'none';     // S23 (L7): own bottom tab
   $('secAssign').style.display = sec === 'assign' ? '' : 'none';
-  ({exams:drawExams, reports:drawReports, grades:drawGrades, areas:drawAreas, letters:drawAreas, results:drawAreas, assign:drawAssign})[sec]();
+  ({exams:drawExams, reports:drawReports, grades:drawGrades, areas:drawAreas, letters:drawAreas, results:drawResults, assign:drawAssign})[sec]();
   window.scrollTo(0, 0);
 }
 
@@ -192,8 +201,10 @@ function secHead(title, note, sec){
 function saveBar(sec, addLabel, addFn){
   return '<div class="box"><div class="msg" id="msg_' + sec + '"></div><div class="btnrow">' +
     (addFn ? '<button class="btn b-blue" onclick="' + addFn + '">' + addLabel + '</button>' : '') +
-    '<button class="btn b-green" id="save_' + sec + '" onclick="saveSec(\'' + sec + '\')">💾 Save ' + ({exams:'Exams', reports:'Reports', grades:'Grade scale', areas:'Extra areas', letters:'Letter grades', results:'Result choices', assign:'Access'})[sec] + '</button></div></div>';
+    '<button class="btn b-green" id="save_' + sec + '" onclick="saveSec(\'' + sec + '\')">💾 Save ' + ({exams:'Exams', reports:'Reports', grades:'Grade scale', areas:'Extra areas', letters:'Letter grades', results:'Result choices', assign:'Access', divisions:'Division bands'})[sec] + '</button></div></div>';
 }
+// S13: 'X (all sections)' = one tick for every section of X; a section ticked on its own is also fine
+function clsOpts(){ return REF.levels.map(l => ({value:l, label:l + ' (all sections)'})).concat(REF.classes); }
 function chipsHtml(sec, i, field, options, selectedCsv, allLabel){
   let sel = csv(selectedCsv).map(x => x.toUpperCase());
   let h = '<div class="chips">';
@@ -212,14 +223,14 @@ function toggleChip(sec, i, field, val, on){
   if(on && idx < 0) list.push(val);
   if(!on && idx > -1) list.splice(idx, 1);
   // keep list in the same order as the options
-  let order = field === 'Exams' ? ROWS.exams.map(e => e.ExamID) : field === 'Reports' ? ROWS.reports.map(e => e.ReportID) : REF.classes;
+  let order = field === 'Exams' ? ROWS.exams.map(e => e.ExamID) : field === 'Reports' ? ROWS.reports.map(e => e.ReportID) : REF.levels.concat(REF.classes);
   list.sort((a, b) => order.indexOf(a) - order.indexOf(b));
   ROWS[sec][i][field] = list.join(',');
   redraw(sec);
 }
 function setF(sec, i, f, v){ ROWS[sec][i][f] = v; markDirty(); if(sec === 'reports' || sec === 'exams') refreshPreview(sec, i); }
 function setYN(sec, i, f, on){ ROWS[sec][i][f] = on ? 'YES' : 'NO'; markDirty(); }
-function redraw(sec){ let y = window.scrollY; ({exams:drawExams, reports:drawReports, grades:drawGrades, areas:drawAreas, letters:drawAreas, results:drawAreas, assign:drawAssign})[sec](); window.scrollTo(0, y); }
+function redraw(sec){ let y = window.scrollY; ({exams:drawExams, reports:drawReports, grades:drawGrades, areas:drawAreas, letters:drawAreas, results:drawResults, assign:drawAssign, divisions:drawGrades})[sec](); window.scrollTo(0, y); }
 async function delRow(sec, i){
   if(!(await UI.ask('Remove this row? It is only removed for good when you press Save.'))) return;
   ROWS[sec].splice(i, 1); redraw(sec);
@@ -251,9 +262,11 @@ function drawExams(){
       '<div style="flex:2"><label>Exam name</label><input value="' + esc(e.ExamName) + '" placeholder="e.g. Periodic Test 1" oninput="setF(\'exams\',' + i + ',\'ExamName\',this.value)"></div></div>' +
       '<div class="row"><div><label>Short name (on report)</label><input maxlength="12" value="' + esc(e.ShortName) + '" placeholder="e.g. PT-1" oninput="setF(\'exams\',' + i + ',\'ShortName\',this.value)"></div>' +
       '<div><label>Type</label><select onchange="setF(\'exams\',' + i + ',\'ExamType\',this.value)"><option value="PT"' + (String(e.ExamType).toUpperCase() === 'PT' ? ' selected' : '') + '>PT (periodic test)</option><option value="TERM"' + (String(e.ExamType).toUpperCase() === 'TERM' ? ' selected' : '') + '>TERM (half yearly / annual)</option></select></div></div>' +
-      '<label>Classes</label>' + chipsHtml('exams', i, 'Classes', REF.classes, e.Classes, 'None ticked = all classes') +
+      '<div class="meta" style="margin:4px 0 6px">Type PT uses each subject\'s <b>Periodic test</b> marks, TERM uses its <b>Term exam</b> marks (Subject Master).</div>' +
+      '<label>Classes</label>' + chipsHtml('exams', i, 'Classes', clsOpts(), e.Classes, 'None ticked = all classes') +
       '<div class="row"><label class="sw"><input type="checkbox" ' + (yn(e.EntryOpen) ? 'checked' : '') + ' onchange="setYN(\'exams\',' + i + ',\'EntryOpen\',this.checked)">Marks entry open for teachers</label>' +
       '<label class="sw"><input type="checkbox" ' + (yn(e.Locked) ? 'checked' : '') + ' onchange="setYN(\'exams\',' + i + ',\'Locked\',this.checked);redraw(\'exams\')">Locked (no more changes)</label></div>' +
+      '<div class="meta" style="margin:2px 0 6px">Teachers can enter marks only while \'Marks entry open\' is on.</div>' +
       '<div class="btnrow"><button class="btn b-grey" onclick="moveRow(\'exams\',' + i + ',-1)">⬆ Up</button><button class="btn b-grey" onclick="moveRow(\'exams\',' + i + ',1)">⬇ Down</button><button class="btn b-red" onclick="delRow(\'exams\',' + i + ')">🗑 Remove</button></div></div>';
   });
   h += saveBar('exams', '➕ Add Exam', 'addExam()');
@@ -263,7 +276,7 @@ function addExam(){ ROWS.exams.push({ExamID:'', ExamName:'', ShortName:'', ExamT
 function moveRow(sec, i, d){ let j = i + d; if(j < 0 || j >= ROWS[sec].length) return; let t = ROWS[sec][i]; ROWS[sec][i] = ROWS[sec][j]; ROWS[sec][j] = t; redraw(sec); }
 
 /* ===== REPORTS ===== */
-var LAYOUTS = {A:'A - one exam', B:'B - theory + I/A', C:'C - combined exams'};
+var LAYOUTS = {A:'A - one exam', B:'B - theory + I/A', C:'C - combined exams', D:'D - Marks sheet (full / pass marks, division)'};
 var RULES = ['Single', 'Add marks', 'Weighted percentage'];
 function examShort(id){ let e = ROWS.exams.find(x => String(x.ExamID).toUpperCase() === String(id).toUpperCase()); return e ? (e.ShortName || e.ExamName || e.ExamID) : id; }
 function weightMap(r){ let m = {}; csv(r.Weights).forEach(p => { let a = p.split(':'); if(a.length === 2) m[a[0].trim().toUpperCase()] = a[1].trim(); }); return m; }
@@ -288,14 +301,21 @@ function drawReports(){
     h += '<div class="card rep"><div class="ch"><b>' + esc(r.ReportName || 'New report') + '</b>' + (yn(r.Published) ? '<span class="pill p-ok">Published</span>' : '') + (yn(r.Locked) ? '<span class="pill p-lock">Locked</span>' : '') + '</div>' +
       '<div class="row"><div><label>Report ID</label><input ' + (r._new ? '' : 'readonly') + ' maxlength="10" value="' + esc(r.ReportID) + '" placeholder="e.g. R1" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9_]/g,\'\');setF(\'reports\',' + i + ',\'ReportID\',this.value)"></div>' +
       '<div style="flex:2"><label>Report name</label><input value="' + esc(r.ReportName) + '" placeholder="e.g. Half Yearly Report" oninput="setF(\'reports\',' + i + ',\'ReportName\',this.value)"></div></div>' +
-      '<div class="row"><div><label>Layout</label><select onchange="setF(\'reports\',' + i + ',\'Layout\',this.value)">' + Object.keys(LAYOUTS).map(k => '<option value="' + k + '"' + (String(r.Layout).toUpperCase() === k ? ' selected' : '') + '>' + LAYOUTS[k] + '</option>').join('') + '</select></div>' +
+      '<div class="row"><div><label>Layout</label><select onchange="setF(\'reports\',' + i + ',\'Layout\',this.value);redraw(\'reports\')">' + Object.keys(LAYOUTS).map(k => '<option value="' + k + '"' + (String(r.Layout).toUpperCase() === k ? ' selected' : '') + '>' + LAYOUTS[k] + '</option>').join('') + '</select></div>' +
       '<div><label>How exams are combined</label><select onchange="setF(\'reports\',' + i + ',\'CombineRule\',this.value);redraw(\'reports\')">' + RULES.map(k => '<option' + (rule === k ? ' selected' : '') + '>' + k + '</option>').join('') + '</select></div></div>' +
       '<label>Exams used</label>' + (examOpts.length ? chipsHtml('reports', i, 'Exams', examOpts, r.Exams) : '<div class="meta">No exams yet. Add them in the Exams section.</div>');
     if(rule === 'Weighted percentage'){
       let w = weightMap(r);
       h += '<label>Weight of each exam (must total 100)</label>' + csv(r.Exams).map(x => '<div class="wrow"><span>' + esc(examShort(x)) + '</span><input type="number" inputmode="decimal" min="0" max="100" value="' + esc(w[x.toUpperCase()] === undefined ? '' : w[x.toUpperCase()]) + '" oninput="setWeight(' + i + ',\'' + esc(x) + '\',this.value)"><b>%</b></div>').join('');
     }
-    h += '<label>Classes</label>' + chipsHtml('reports', i, 'Classes', REF.classes, r.Classes, 'None ticked = all classes') +
+    if(String(r.Layout).toUpperCase() === 'D'){        // S29 (D)
+      let gs = String(r.GradeSubjects || 'LAST').toUpperCase() === 'EACH' ? 'EACH' : 'LAST';
+      h += '<div class="dnote"><b>📋 Marks sheet:</b> Full and pass marks come from Subject Master; a mark below its pass mark prints red. ' +
+        (rule === 'Weighted percentage' ? 'All <b>PT</b> exams together make ONE <b>UT</b> column (their weights are added). ' : '') +
+        'Division bands: <b>Grades</b> tab. Performance words (e.g. Duly Passed / PUSC / Detained): <b>Results</b> tab, picked by the class teacher.</div>' +
+        '<label>Grade-only subjects (Abacus, Karbi …)</label><select onchange="setF(\'reports\',' + i + ',\'GradeSubjects\',this.value)"><option value="LAST"' + (gs === 'LAST' ? ' selected' : '') + '>Grade of the last exam only</option><option value="EACH"' + (gs === 'EACH' ? ' selected' : '') + '>A grade in each exam column</option></select>';
+    }
+    h += '<label>Classes</label>' + chipsHtml('reports', i, 'Classes', clsOpts(), r.Classes, 'None ticked = all classes') +
       '<label>Pass rule (note for your own reference)</label><input value="' + esc(r.PassRule) + '" oninput="setF(\'reports\',' + i + ',\'PassRule\',this.value)" placeholder="e.g. each subject pass marks from SubjectMaster">' +
       '<div class="preview" id="pv_' + i + '">' + esc(previewText(r)) + '</div>' +
       '<div class="row"><label class="sw"><input type="checkbox" ' + (yn(r.Published) ? 'checked' : '') + ' onchange="setYN(\'reports\',' + i + ',\'Published\',this.checked);redraw(\'reports\')">Published to students</label>' +
@@ -334,8 +354,30 @@ function drawGrades(){
   });
   h += '<div class="preview" id="gradeNote">' + esc(gradeCheck()) + '</div></div>';
   h += saveBar('grades', '➕ Add Grade', 'addGrade()');
+  h += drawDivisions();
   $('secGrades').innerHTML = h; markDirty();
 }
+/* ===== S29 (D): DIVISION BANDS (Marks sheet card) ===== */
+function divCheck(){
+  let t = ROWS.divisions.map(d => ({f:Number(d.FromPercent), n:String(d.Division || '').trim(), raw:String(d.FromPercent).trim()}));
+  if(!t.length) return 'No division bands yet. The Marks sheet card then prints "–" for Division.';
+  if(t.some(x => !x.n || x.raw === '' || isNaN(x.f) || x.f < 0 || x.f > 100)) return '⚠️ Fill the name and a From % (0 to 100) in every row.';
+  t.sort((a, b) => b.f - a.f);
+  return '✅ ' + t.map((x, k) => x.n + ' ' + x.f + (k ? ' to below ' + t[k - 1].f : ' and above')).join(' · ') + '. Below ' + t[t.length - 1].f + ' % = "–". Any failed subject = "Nil".';
+}
+function drawDivisions(){
+  let h = secHead('🏅 Division bands (Marks sheet card)', 'Only for reports with layout <b>D - Marks sheet</b>. Each division starts at its <b>From %</b> and uses the EXACT percentage (59.5 stays 59.5, no rounding). Decimals allowed. A pupil who failed any subject gets "Nil".', 'divisions');
+  h += '<div class="box"><div class="drow" style="font-size:11px;font-weight:800;color:var(--muted)"><span>Division</span><span>From %</span><span></span></div>';
+  ROWS.divisions.forEach((d, i) => {
+    h += '<div class="drow"><input maxlength="30" value="' + esc(d.Division) + '" placeholder="e.g. First" oninput="setF(\'divisions\',' + i + ',\'Division\',this.value);divNote()">' +
+      '<input type="number" inputmode="decimal" step="0.01" min="0" max="100" value="' + esc(d.FromPercent) + '" oninput="setF(\'divisions\',' + i + ',\'FromPercent\',this.value);divNote()">' +
+      '<button class="xbtn" onclick="delRow(\'divisions\',' + i + ')">✕</button></div>';
+  });
+  h += '<div class="preview" id="divNote">' + esc(divCheck()) + '</div></div>';
+  return h + saveBar('divisions', '➕ Add Division', 'addDivision()');
+}
+function divNote(){ let el = $('divNote'); if(el) el.innerText = divCheck(); }
+function addDivision(){ ROWS.divisions.push({Division:'', FromPercent:''}); redraw('divisions'); }
 function gradeNote(){ let el = $('gradeNote'); if(el) el.innerText = gradeCheck(); }
 function addGrade(){ ROWS.grades.push({FromPercent:'', ToPercent:'', Grade:'', Remark:''}); redraw('grades'); }
 
@@ -348,14 +390,14 @@ function drawAreas(){
       '<div class="row"><div style="flex:2"><label>Name</label><input value="' + esc(a.AreaName) + '" placeholder="e.g. Art Education" oninput="setF(\'areas\',' + i + ',\'AreaName\',this.value)"></div>' +
       '<div><label>Type</label><select onchange="setF(\'areas\',' + i + ',\'AreaType\',this.value)"><option value="PSD"' + (String(a.AreaType).toUpperCase() === 'PSD' ? ' selected' : '') + '>Personal / Social (PSD)</option>' + (String(a.AreaType).toUpperCase() === 'CO-SCHOLASTIC' ? '<option value="CO-SCHOLASTIC" selected>Co-scholastic (old - remove this row)</option>' : '') + '</select></div></div>' +
       '<label>Grade choices (comma separated)</label><input value="' + esc(a.GradeOptions) + '" placeholder="A,B,C,D,E" oninput="setF(\'areas\',' + i + ',\'GradeOptions\',this.value)">' +
-      '<label>Classes</label>' + chipsHtml('areas', i, 'Classes', REF.classes, a.Classes, 'None ticked = all classes') +
+      '<label>Classes</label>' + chipsHtml('areas', i, 'Classes', clsOpts(), a.Classes, 'None ticked = all classes') +
       '<div class="btnrow"><button class="btn b-grey" onclick="moveRow(\'areas\',' + i + ',-1)">⬆ Up</button><button class="btn b-grey" onclick="moveRow(\'areas\',' + i + ',1)">⬇ Down</button><button class="btn b-red" onclick="delRow(\'areas\',' + i + ')">🗑 Remove</button></div></div>';
   });
   h += saveBar('areas', '➕ Add Area', 'addArea()');
   h += lettersHtml();
-  h += resultsHtml();
   $('secAreas').innerHTML = h; markDirty();
 }
+function drawResults(){ $('secResults').innerHTML = resultsHtml(); markDirty(); }     // S23 (L7)
 function lettersHtml(){
   let h = secHead('🔤 Letter grades for co-scholastic subjects', 'The letters a <b>subject teacher</b> can give in co-scholastic subjects such as Art, GK or Karbi. Best grade first.', 'letters');
   h += '<div class="box"><div class="grow" style="grid-template-columns:70px 1fr 46px;font-size:11px;font-weight:800;color:var(--muted)"><span>Letter</span><span>Meaning</span><span></span></div>';
@@ -367,7 +409,7 @@ function lettersHtml(){
 }
 function addLetter(){ ROWS.letters.push({LetterID:'', Letter:'', Remark:''}); redraw('letters'); }
 function resultsHtml(){
-  let h = secHead('✅ Final result choices & class teacher', '<b>The class teacher finalises each report card</b> for their own class: they give the grades for the extra areas above, confirm attendance, write the remark and pick the final result from this list. A report reaches students only after the class teacher has finalised it (and you have published it). <b>Counts as</b> tells the system whether the student passed, failed or is withheld (withheld results are hidden from the student and parent). Leave Reports empty if a choice is for every report.', 'results');
+  let h = secHead('✅ Final result choices & class teacher', 'Usual choices: <i>Promoted to the next class</i> (PASS), <i>Not promoted</i> (FAIL), <i>Result withheld</i> (WITHHELD). <b>The class teacher finalises each report card</b> for their own class: they give the grades for the extra areas (Extras tab), confirm attendance, write the remark and pick the final result from this list. A report reaches students only after the class teacher has finalised it (and you have published it). <b>Counts as</b> tells the system whether the student passed, failed or is withheld (withheld results are hidden from the student and parent). Leave Reports empty if a choice is for every report.', 'results');
   if(!ROWS.results.length) h += '<div class="box"><div class="empty-note">No choice yet. Press "Add Choice".</div></div>';
   let repOpts = ROWS.reports.filter(r => r.ReportID).map(r => ({value:r.ReportID, label:r.ReportName || r.ReportID}));
   ROWS.results.forEach((o, i) => {
@@ -385,25 +427,76 @@ function addArea(){ ROWS.areas.push({AreaID:'', AreaName:'', AreaType:'PSD', Cla
 
 /* ===== ACCESS (who may enter marks) ===== */
 function subjectsOf(cls){ let seen = {}, out = []; REF.subjects.forEach(s => { if(s.class === cls && !seen[s.subjectName.toUpperCase()]){ seen[s.subjectName.toUpperCase()] = 1; out.push(s.subjectName.toUpperCase()); } }); return out; }
+/* S24 (F23): grouped BY TEACHER – one card per teacher with his lines "VI · ENGLISH · All exams ✕".
+   The sheet stays the same (ExamAssign: one row per class + subject + exam), so the mark entry rules do not change. */
+var A_EXTRA = [], A_OPEN = '', A_ADD = {cls:'', subs:[], exam:''}, A_NOTE = {};
+function tName(u){ let t = REF.teachers.find(x => String(x.username).toUpperCase() === String(u).toUpperCase()); return t ? t.name : (u || '⚠ No teacher chosen'); }
+function aExam(id){ if(!id) return 'All exams'; let e = ROWS.exams.find(x => String(x.ExamID).toUpperCase() === String(id).toUpperCase()); return e ? (e.ShortName || e.ExamID) : id; }
+function aUsers(){
+  let seen = {}, out = [];
+  ROWS.assign.forEach(a => { let u = String(a.Username || '').toUpperCase(); if(!seen[u]){ seen[u] = 1; out.push(u); } });
+  A_EXTRA.forEach(u => { if(!seen[u]){ seen[u] = 1; out.push(u); } });
+  return out;
+}
 function drawAssign(){
-  let h = secHead('👩‍🏫 Who can enter marks', 'A teacher can enter marks only for the class + subject listed here. Choose a particular exam, or "All exams". Admin can always enter marks. This is for subject marks only: the class teacher of a class automatically fills the extra areas, attendance, remark and final result for that class, so no row is needed for that.', 'assign');
-  if(!REF.teachers.length) h += '<div class="box"><div class="empty-note">No teacher found. Add teachers in the Teacher tab of Admin first.</div></div>';
-  if(!ROWS.assign.length && REF.teachers.length) h += '<div class="box"><div class="empty-note">No permission yet. Press "Add Permission".</div></div>';
-  let tOpts = '<option value="">- Teacher -</option>' + REF.teachers.map(t => '<option value="' + esc(t.username) + '">' + esc(t.name) + ' (' + esc(t.username) + ')</option>').join('');
-  ROWS.assign.forEach((a, i) => {
-    let subs = subjectsOf(String(a.Class || '').toUpperCase());
-    h += '<div class="box"><div class="prow">' +
-      '<div class="full"><label>Teacher</label><select onchange="setF(\'assign\',' + i + ',\'Username\',this.value)">' + tOpts.replace('value="' + esc(a.Username) + '"', 'value="' + esc(a.Username) + '" selected') + '</select></div>' +
-      '<div><label>Class</label><select onchange="setClass(' + i + ',this.value)"><option value="">- Class -</option>' + REF.classes.map(c => '<option' + (String(a.Class).toUpperCase() === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></div>' +
-      '<div><label>Subject</label><select onchange="setF(\'assign\',' + i + ',\'SubjectName\',this.value)"><option value="">- Subject -</option>' + subs.map(s => '<option' + (String(a.SubjectName).toUpperCase() === s ? ' selected' : '') + '>' + esc(s) + '</option>').join('') + '</select></div>' +
-      '<div class="full"><label>Exam</label><select onchange="setF(\'assign\',' + i + ',\'ExamID\',this.value)"><option value="">All exams</option>' + ROWS.exams.filter(e => e.ExamID).map(e => '<option value="' + esc(e.ExamID) + '"' + (String(a.ExamID).toUpperCase() === String(e.ExamID).toUpperCase() ? ' selected' : '') + '>' + esc(e.ShortName || e.ExamID) + '</option>').join('') + '</select></div>' +
-      '<div class="full"><button class="btn b-red" style="width:100%" onclick="delRow(\'assign\',' + i + ')">🗑 Remove</button></div></div></div>';
+  let h = secHead('👩‍🏫 Who can enter marks', 'One card per teacher. A teacher can enter marks only for the class + subject listed on his card ("All exams" or one exam). Admin can always enter marks. This is for subject marks only: the class teacher of a class automatically fills the extra areas, attendance, remark and final result for that class.', 'assign');
+  if(!REF.teachers.length){ h += '<div class="box"><div class="empty-note">No teacher found. Add teachers in Admin → Users first.</div></div>'; $('secAssign').innerHTML = h + saveBar('assign', '', ''); markDirty(); return; }
+  let users = aUsers();
+  if(!users.length) h += '<div class="box"><div class="empty-note">No teacher can enter marks yet. Choose a teacher below.</div></div>';
+  users.forEach(u => {
+    let rows = ROWS.assign.map((a, i) => ({a, i})).filter(x => String(x.a.Username || '').toUpperCase() === u);
+    rows.sort((x, y) => (REF.classes.indexOf(String(x.a.Class).toUpperCase()) - REF.classes.indexOf(String(y.a.Class).toUpperCase())) || String(x.a.SubjectName).localeCompare(String(y.a.SubjectName)));
+    h += '<div class="box" id="tc_' + esc(u) + '"><div class="title" style="font-size:16px">👩‍🏫 ' + esc(tName(u)) + (u ? ' <small style="color:var(--muted);font-weight:700">' + esc(u) + '</small>' : '') + '</div>' +
+      (rows.length ? rows.map(x => '<div class="aline"><span><b>' + esc(x.a.Class || '?') + '</b> · ' + esc(x.a.SubjectName || '?') + ' · ' + esc(aExam(x.a.ExamID)) + '</span><button class="ax" data-nofb title="Remove" onclick="aDel(' + x.i + ')">✕</button></div>').join('') : '<div class="meta">No class yet.</div>') +
+      (A_NOTE[u] ? '<div class="msg show ' + A_NOTE[u][1] + '" style="display:block;margin-top:8px">' + esc(A_NOTE[u][0]) + '</div>' : '') +
+      (u && A_OPEN === u ? aPanel(u) : (u ? '<div class="btnrow"><button class="btn b-blue" data-nofb onclick="aOpen(\'' + esc(u) + '\')">➕ Add class &amp; subjects</button><button class="btn b-purple" onclick="aFillTT(\'' + esc(u) + '\',this)">📋 Fill from timetable</button></div>' : '')) + '</div>';
   });
-  h += saveBar('assign', '➕ Add Permission', REF.teachers.length ? 'addAssign()' : '');
+  let free = REF.teachers.filter(t => users.indexOf(String(t.username).toUpperCase()) < 0);
+  h += '<div class="box"><div class="title" style="font-size:15px">➕ Add teacher</div><select id="aNewT" onchange="aAddT(this.value)"><option value="">- Choose a teacher -</option>' +
+    REF.teachers.map(t => '<option value="' + esc(String(t.username).toUpperCase()) + '">' + esc(t.name) + ' (' + esc(t.username) + ')' + (free.indexOf(t) < 0 ? ' – already listed' : '') + '</option>').join('') + '</select></div>';
+  h += saveBar('assign', '', '');
   $('secAssign').innerHTML = h; markDirty();
 }
-function setClass(i, v){ ROWS.assign[i].Class = v; ROWS.assign[i].SubjectName = ''; redraw('assign'); }
-function addAssign(){ ROWS.assign.push({AssignID:'', Username:'', Class:'', SubjectName:'', ExamID:'', Note:''}); redraw('assign'); }
+function aPanel(u){
+  let subs = A_ADD.cls ? subjectsOf(A_ADD.cls) : [];
+  return '<div class="apanel"><label>Class</label><select onchange="A_ADD.cls=this.value;A_ADD.subs=[];redraw(\'assign\')"><option value="">- Class -</option>' + REF.classes.map(c => '<option' + (A_ADD.cls === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+    (A_ADD.cls ? '<label>Subjects (tick one or more)</label>' + (subs.length ? '<div class="chips">' + subs.map(sb => '<label class="chip' + (A_ADD.subs.indexOf(sb) > -1 ? ' on' : '') + '"><input type="checkbox"' + (A_ADD.subs.indexOf(sb) > -1 ? ' checked' : '') + ' onchange="aTick(\'' + esc(sb) + '\',this.checked)">' + esc(sb) + '</label>').join('') + '</div>' : '<div class="meta">Class ' + esc(A_ADD.cls) + ' has no subjects in Subject Master.</div>') : '') +
+    '<label>Exam</label><select onchange="A_ADD.exam=this.value"><option value="">All exams</option>' + ROWS.exams.filter(e => e.ExamID).map(e => '<option value="' + esc(e.ExamID) + '"' + (A_ADD.exam === e.ExamID ? ' selected' : '') + '>' + esc(e.ShortName || e.ExamID) + '</option>').join('') + '</select>' +
+    '<div class="btnrow"><button class="btn b-green" data-nofb onclick="aAdd(\'' + esc(u) + '\')">➕ Add</button><button class="btn b-grey" data-nofb onclick="A_OPEN=\'\';redraw(\'assign\')">Cancel</button></div></div>';
+}
+function aOpen(u){ A_OPEN = u; A_ADD = {cls:'', subs:[], exam:''}; delete A_NOTE[u]; redraw('assign'); }
+function aTick(sb, on){ let i = A_ADD.subs.indexOf(sb); if(on && i < 0) A_ADD.subs.push(sb); if(!on && i > -1) A_ADD.subs.splice(i, 1); redraw('assign'); }
+function aHas(u, cls, sub, ex){ return ROWS.assign.some(a => String(a.Username).toUpperCase() === u && String(a.Class).toUpperCase() === cls && String(a.SubjectName).toUpperCase() === sub && String(a.ExamID || '').toUpperCase() === String(ex || '').toUpperCase()); }
+function aAdd(u){
+  if(!A_ADD.cls){ A_NOTE[u] = ['Choose the class first.', 'err']; redraw('assign'); return; }
+  if(!A_ADD.subs.length){ A_NOTE[u] = ['Tick at least one subject.', 'err']; redraw('assign'); return; }
+  let added = 0, dup = [];
+  A_ADD.subs.forEach(sb => { if(aHas(u, A_ADD.cls, sb, A_ADD.exam)){ dup.push(sb); return; } ROWS.assign.push({AssignID:'', Username:u, Class:A_ADD.cls, SubjectName:sb, ExamID:A_ADD.exam, Note:''}); added++; });
+  A_NOTE[u] = [(added ? '✅ ' + added + ' line' + (added > 1 ? 's' : '') + ' added. ' : '') + (dup.length ? 'Already there (skipped): ' + dup.join(', ') + '. ' : '') + (added ? 'Tap 💾 Save Access.' : ''), added ? 'ok' : 'warn'];
+  A_OPEN = ''; redraw('assign');
+}
+function aDel(i){ let u = String(ROWS.assign[i].Username || '').toUpperCase(); ROWS.assign.splice(i, 1); if(!ROWS.assign.some(a => String(a.Username || '').toUpperCase() === u) && u && A_EXTRA.indexOf(u) < 0) A_EXTRA.push(u); A_NOTE[u] = ['Line removed. Tap 💾 Save Access to keep it so.', 'warn']; redraw('assign'); }
+function aAddT(u){
+  if(!u) return;
+  if(aUsers().indexOf(u) < 0) A_EXTRA.push(u);
+  A_OPEN = u; A_ADD = {cls:'', subs:[], exam:''}; redraw('assign');
+  let c = $('tc_' + u); if(c){ c.scrollIntoView({block:'center', behavior:'smooth'}); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1500); }
+}
+async function aFillTT(u, btn){
+  let r;
+  try{ r = await apiGet('gettimetableforteacher', {username:u}); }catch(e){ A_NOTE[u] = ['❌ Could not connect. Try again.', 'err']; redraw('assign'); return; }
+  if(!r || !r.success){ A_NOTE[u] = ['❌ ' + ((r && r.error) || 'Could not read the timetable.'), 'err']; redraw('assign'); return; }
+  let seen = {}, added = 0, dup = 0, skip = [];
+  (r.timetable || []).forEach(e => {
+    let cls = String(e.className || e.grade || '').toUpperCase(), sb = String(e.subject || '').toUpperCase(), k = cls + '|' + sb;
+    if(!cls || !sb || seen[k]) return; seen[k] = 1;
+    if(subjectsOf(cls).indexOf(sb) < 0){ skip.push(cls + ' ' + sb); return; }
+    if(aHas(u, cls, sb, '') ){ dup++; return; }
+    ROWS.assign.push({AssignID:'', Username:u, Class:cls, SubjectName:sb, ExamID:'', Note:''}); added++;
+  });
+  A_NOTE[u] = [!Object.keys(seen).length ? 'This teacher has no periods in the timetable.' : (added ? '✅ ' + added + ' line' + (added > 1 ? 's' : '') + ' added from the timetable (All exams). Check them, then tap 💾 Save Access.' : 'Nothing new from the timetable.') + (dup ? ' Already there: ' + dup + '.' : '') + (skip.length ? ' Not in Subject Master (skipped): ' + skip.join(', ') + '.' : ''), added ? 'ok' : 'warn'];
+  redraw('assign');
+}
 
 window.addEventListener('beforeunload', function(e){ if(SECS.some(dirty)){ e.preventDefault(); e.returnValue = ''; } });
 init();

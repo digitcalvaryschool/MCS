@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="app-version" content="2026.11.13-S7">
+<html lang="en"><head><meta name="app-version" content="2026.11.26-S29">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Report Card Settings</title>
@@ -77,7 +77,7 @@ input[readonly]{background:#f1f5f9;color:#475569}
 .hint{font-size:11.5px;color:var(--muted);line-height:1.45;margin-top:4px}
 .warnbox{background:#fff7ed;border:1px solid #ffcc80;color:#9a3412;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700;margin-top:6px}
 </style>
-<script src="config.js"></script><script src="ui.js"></script></head>
+<script src="config.js"></script><script src="ui.js"></script><script src="photo.js"></script></head>
 <body>
 <div class="top">
   <div class="top-left">
@@ -98,10 +98,14 @@ input[readonly]{background:#f1f5f9;color:#475569}
     <div class="title">🏫 School items for the report card</div>
     <div class="meta">Used on every report card of this school. Header image, logo and school name come from the Settings tab of the admin page (<span id="hdrState"></span>). Images are links (https://...). Leave a box empty to skip it.</div>
     <label>Principal name</label><input id="g_RC_Principal_Name" placeholder="e.g. Dr. A. Roy">
-    <label>Principal signature image link</label><input id="g_RC_Principal_Sign" placeholder="https://...">
+    <div style="display:none"><label>Principal signature image link (old, not used)</label><input id="g_RC_Principal_Sign" placeholder="https://..."></div>
+    <label>✍️ Principal signature</label>
+    <div class="meta">Sign on white paper with a dark pen and take a photo. It is cleaned to white automatically and printed on report cards and ID cards. Saved at once.</div>
+    <div id="psBox" style="margin:8px 0;min-height:60px;border:1.5px dashed #cbd5e1;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;color:#64748b;font-weight:700;font-size:12.5px;padding:6px">Loading…</div>
+    <div class="btnrow"><button class="btn b-blue" type="button" data-nofb onclick="psPick(true)">📷 Take photo</button><button class="btn b-navy" type="button" data-nofb onclick="psPick(false)">🖼 Gallery</button></div><div class="msg" id="psMsg"></div>
     <label>Footer line (bottom bar of the card)</label><input id="g_RC_Footer" placeholder="e.g. Good Learners · Good Humans">
     <label>Student photo link pattern</label><input id="g_RC_Photo_Pattern" placeholder="https://.../photos/{AdmissionNo}.jpg">
-    <div class="hint">Write {AdmissionNo} where the admission number goes. If your Students tab has a Photo column, that link is used first.</div>
+    <div class="hint">Write {AdmissionNo} where the admission number goes. If your current student list (sheet tab "Students") has a Photo column, that link is used first.</div>
     <div class="card area" style="margin-top:12px"><div class="ch"><b>Decoration image 1</b></div>
       <label>Image link</label><input id="g_RC_Deco1_Image" placeholder="https://...">
       <div class="row"><div><label>Caption (optional)</label><input id="g_RC_Deco1_Caption"></div><div><label>Side</label><select id="g_RC_Deco1_Side"><option>Left</option><option>Right</option></select></div></div></div>
@@ -148,12 +152,12 @@ function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/
 function $(id){ return document.getElementById(id); }
 function show(el, text, kind){ el.className = 'msg show ' + kind; el.innerText = text; }
 function hide(el){ el.className = 'msg'; }
-async function goBack(){ if(DIRTY && !(await UI.ask('You have unsaved changes. Leave them?'))) return; window.location.href = 'admin.html?tab=last'; }
+async function goBack(){ if(DIRTY && !(await UI.ask('You have unsaved changes. Leave them?'))) return; UI.goBack('admin.html?tab=last'); }
 function doLogout(){ try{ localStorage.clear(); }catch(e){} window.location.href = 'index.html'; }
 
 var S = null, CUR = null, DIRTY = false;
 var GK = ['RC_Principal_Name','RC_Principal_Sign','RC_Footer','RC_Photo_Pattern','RC_Deco1_Image','RC_Deco1_Caption','RC_Deco1_Side','RC_Deco2_Image','RC_Deco2_Caption','RC_Deco2_Side'];
-var LAYOUT_NAME = {A:'A - one exam, marks only', B:'B - one exam, written + I/A', C:'C - several exams combined'};
+var LAYOUT_NAME = {A:'A - one exam, marks only', B:'B - one exam, written + I/A', C:'C - several exams combined', D:'D - Marks sheet'};
 
 async function init(){
   $('wName').innerText = 'Welcome, ' + (USER.name || USER.username);
@@ -184,15 +188,17 @@ function drawReport(){
   let r = CUR, used = {}; r.fields.forEach(f => used[f.key] = 1);
   let free = S.catalog.filter(c => !used[c.key]);
   let h = '<div class="meta" style="margin-top:8px">Layout: <b>' + esc(LAYOUT_NAME[r.layout] || r.layout) + '</b> (change it in Exam Settings) · ' + (r.published ? 'Published to students' : 'Not published') + '</div>';
+  if(r.layout === 'D') h += '<div class="warnbox" style="background:#f5f3ff;border-color:#c4b5fd;color:#3b0764">📋 <b>Marks sheet</b> has a fixed look: header box with the logo, Name · Class · Section (or Stream) · Roll No, the marks table, then Attendance · Percentage · Division · Position · Performance · Comment and the signatures. Here only <b>Signatures</b>, <b>Print position</b>, <b>Card heading</b> and <b>Result date</b> change it; the other parts, student details and decoration images are not used by this layout.</div>';   // S29 (D)
   h += '<div class="card"><div class="ch"><b>Parts of the card</b></div><div class="chips">' + S.parts.map(p => `<label class="chip ${r.parts[p.key] ? 'on' : ''}"><input type="checkbox" ${r.parts[p.key] ? 'checked' : ''} onchange="setPart('${p.key}',this.checked)">${esc(p.label)}</label>`).join('') + '</div></div>';
   h += '<div class="card rep"><div class="ch"><b>Rank</b></div><label class="sw"><input type="checkbox" ' + (r.showRank ? 'checked' : '') + ' onchange="CUR.showRank=this.checked;mark()">Print position (rank) on the card</label><div class="hint">Off by default. Rank is only worked out for students whose marks are complete.</div></div>';
-  h += '<div class="card area"><div class="ch"><b>Student details</b></div><div class="hint" style="margin:0 0 8px">Name is always printed. Choose the others and their order. The list comes from the columns of your Students tab, so a school without House or Mother\'s name never sees them. A student with no value for a field simply does not print that line.</div>';
+  h += '<div class="card area"><div class="ch"><b>Student details</b></div><div class="hint" style="margin:0 0 8px">Name is always printed. Choose the others and their order. The list comes from the columns of your current student list (sheet tab "Students"), so a school without House or Mother\'s name never sees them. A student with no value for a field simply does not print that line.</div>';
   h += r.fields.map((f, i) => `<div class="frow"><span class="key">Column: ${esc(f.key)}</span><input value="${esc(f.label)}" maxlength="40" oninput="CUR.fields[${i}].label=this.value;mark()"><button class="mv" onclick="mvF(${i},-1)" ${i === 0 ? 'disabled' : ''}>↑</button><button class="mv" onclick="mvF(${i},1)" ${i === r.fields.length - 1 ? 'disabled' : ''}>↓</button><button class="xbtn" style="width:46px" onclick="rmF(${i})">✕</button></div>`).join('') || '<div class="hint">No extra fields chosen.</div>';
   h += '<div class="frow" style="margin-top:8px"><select id="addSel"><option value="">+ Add a field...</option>' + free.map(c => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('') + '</select><button class="btn b-blue" style="min-width:90px" onclick="addF()">Add</button></div></div>';
   let d1 = !!(S.globals.RC_Deco1_Image), d2 = !!(S.globals.RC_Deco2_Image);
   h += '<div class="card"><div class="ch"><b>Decoration images</b></div><label class="sw"><input type="checkbox" ' + (r.deco1 ? 'checked' : '') + ' onchange="CUR.deco1=this.checked;mark();drawReport()">Show decoration image 1</label>' + (r.deco1 && !d1 ? '<div class="warnbox">Image 1 has no link yet (School items above), so nothing will print.</div>' : '') +
     '<label class="sw"><input type="checkbox" ' + (r.deco2 ? 'checked' : '') + ' onchange="CUR.deco2=this.checked;mark();drawReport()">Show decoration image 2</label>' + (r.deco2 && !d2 ? '<div class="warnbox">Image 2 has no link yet (School items above), so nothing will print.</div>' : '') + '</div>';
   h += '<div class="card"><div class="ch"><b>Card heading</b></div><input value="' + esc(r.title) + '" maxlength="80" placeholder="Leave empty to use the report name (' + esc(r.name) + ')" oninput="CUR.title=this.value;mark()"></div>';
+  h += '<div class="card"><div class="ch"><b>Result date</b></div><input id="rDate" data-date inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" value="' + esc(r.resultDate || '') + '" oninput="CUR.resultDate=this.value;mark()" onchange="CUR.resultDate=this.value;mark()"><div class="hint">Printed at the bottom of the Marks sheet card. Leave empty to print the day of printing.</div></div>';   // S29 (D)
   h += '<div class="msg" id="rMsg"></div><div class="btnrow"><button class="btn b-green" id="btnRep" onclick="saveReport()">💾 Save Report Card Options</button><button class="btn b-blue" onclick="preview()">👁️ Preview / Print</button></div>';
   $('repBody').innerHTML = h;
 }
@@ -205,7 +211,7 @@ async function preview(){ if(DIRTY && !(await UI.ask('Unsaved changes will not s
 async function saveReport(){
   let b = $('btnRep'); b.disabled = true; show($('rMsg'), 'Saving...', 'load');
   try{
-    let r = await apiPost('savereportcardsettings', {report:{reportId:CUR.reportId, parts:CUR.parts, showRank:CUR.showRank, fields:CUR.fields, deco1:CUR.deco1, deco2:CUR.deco2, title:CUR.title}});
+    let r = await apiPost('savereportcardsettings', {report:{reportId:CUR.reportId, parts:CUR.parts, showRank:CUR.showRank, fields:CUR.fields, deco1:CUR.deco1, deco2:CUR.deco2, title:CUR.title, resultDate:($('rDate') ? $('rDate').value.trim() : (CUR.resultDate || ''))}});
     if(!r.success){ show($('rMsg'), '❌ ' + (r.error || 'Could not save.'), 'err'); return; }
     let i = S.reports.findIndex(x => x.reportId === CUR.reportId); S.reports[i] = JSON.parse(JSON.stringify(CUR)); DIRTY = false;
     show($('rMsg'), '✅ ' + (r.message || 'Saved.'), 'ok');
@@ -224,5 +230,21 @@ async function saveSchool(){
 }
 window.addEventListener('beforeunload', e => { if(DIRTY || SDIRTY){ e.preventDefault(); e.returnValue = ''; } });
 init();
+/* S23 (L4): the principal's signature by camera (admin; saved at once) */
+async function psLoad(){
+  try{ let r = await apiGet('signget', {}); $('psBox').innerHTML = r && r.principal ? '<img src="' + r.principal + '" alt="Principal signature" style="max-width:100%;max-height:90px">' : 'No signature yet'; }
+  catch(e){ $('psBox').innerText = 'Could not load the signature.'; }
+}
+async function psPick(camera){
+  let file = await PHOTO.choose(camera); if(!file) return;
+  PHOTO.open({file:file, sign:true, title:'Principal signature', sub:'Saved at once', onSave:async function(data){
+    let j = await apiPost('principalsign', {data:data});
+    if(!j || !j.success) return {ok:false, msg:'❌ ' + ((j && j.error) || 'The signature was not saved.')};
+    $('psBox').innerHTML = '<img src="' + j.sign + '" alt="Principal signature" style="max-width:100%;max-height:90px">';
+    show($('psMsg'), j.message || '✅ Saved.', 'ok');
+    return {ok:true};
+  }});
+}
+psLoad();
 </script>
 </body></html>

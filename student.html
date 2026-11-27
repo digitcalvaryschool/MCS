@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta name="app-version" content="2026.11.13-S7">
+<html lang="en"><head><meta name="app-version" content="2026.11.27-S32">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Student Portal</title>
@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="rc-card.css">
+<link rel="stylesheet" href="rc-card.css?v=35">
 <style>
 *{box-sizing:border-box}
 :root{--navy:#0b2a5c;--blue:#1976d2;--orange:#ef6c00;--green:#16a34a;--purple:#7c3aed;--red:#c62828;--bg:#eef2f7;--line:#e5e7eb;--text:#111827;--muted:#64748b;--frame:#1a4bb5;--cream:#fdf6d0}
@@ -83,6 +83,11 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
 .tw2{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px}
 .ttab{border-collapse:collapse;width:100%;min-width:480px}.ttab th,.ttab td{padding:9px 8px;border-bottom:1px solid #eef0f3;border-right:1px solid #f1f5f9;text-align:center;font-size:12.5px}
 .ttab th{background:#f8fafc;font-size:11px;text-transform:uppercase;color:#475569}.ttab td:first-child,.ttab th:first-child{text-align:left;position:sticky;left:0;background:#f8fafc;font-weight:800;min-width:78px}
+.ttsmall{min-width:0}.ttab.ttsmall th,.ttab.ttsmall td{padding:5px 4px;font-size:11px;white-space:normal;word-break:break-word;overflow-wrap:anywhere;min-width:58px}.ttab.ttsmall td:first-child,.ttab.ttsmall th:first-child{min-width:62px}
+.ttchips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 6px;padding-bottom:2px}.ttchip{flex:1;min-width:46px;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800;color:#475569;cursor:pointer;font-size:13px}.ttchip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ttday{display:flex;flex-direction:column;gap:8px;margin-top:6px}.ttcard{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:9px 12px;background:#fff}.ttcard.free{border-left-color:#cbd5e1;background:#f8fafc}
+.ttcard .pn{font-size:11.5px;color:var(--muted);font-weight:700}.ttcard .sb{font-size:17px;font-weight:800;color:var(--navy);margin-top:2px;word-break:break-word}.ttcard.free .sb{color:#94a3b8;font-size:15px}.ttcard .tc{font-size:12px;color:#475569;margin-top:2px}
+.ttbrk{border-top:3px solid var(--orange);color:#9a3412;font-size:11.5px;font-weight:700;padding-top:3px}.ttprint{display:none}
 .ttab .tdy{background:#e3f2fd}.ttab .brk{background:#fff3cd;color:#7c2d12;font-weight:700}.ttab small{display:block;color:var(--muted);font-weight:600;font-size:10px}
 .bar{height:8px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:5px 0 2px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#1976d2,#22c55e);border-radius:999px}
 .brow{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--navy);margin-top:10px}
@@ -106,6 +111,7 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
   .wrap{margin:0;padding:0;max-width:none}
   body:not(.ptt) #screens>.scr:not(#s_result){display:none!important}
   body.ptt #screens>.scr:not(#s_timetable){display:none!important}
+  body.ptt .ttprint{display:block!important}body.ptt .ttday,body.ptt .ttchips{display:none!important}
   #resList,#resMsg,#cardBar{display:none!important}
   .ttab td:first-child,.ttab th:first-child{position:static}
 }
@@ -118,7 +124,13 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
 .frow .l{min-width:0}.frow .l b{color:var(--navy)}.frow .l small{display:block;color:var(--muted);font-weight:700;font-size:11.5px;margin-top:2px}
 .frow .r{text-align:right;white-space:nowrap}.frow .r b{display:block;color:var(--navy)}
 .fbig{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.fbig div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center}.fbig b{display:block;font-size:16px;color:var(--navy)}.fbig span{font-size:10.5px;color:var(--muted);font-weight:700}
+.rgbar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden;margin:8px 0 4px}.rgbar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#22c55e);border-radius:999px}
+.rgnote{font-size:11.5px;font-weight:700;color:#9a3412;margin-top:4px}.rgref{font-size:12px;font-weight:700;color:#991b1b;margin-top:4px}
+.rgf input,.rgf select,.rgf textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;font-family:inherit;min-height:46px;background:#fff;box-sizing:border-box}
+.rgf textarea{min-height:80px}.rgf input:disabled,.rgf select:disabled{background:#f1f5f9;color:#334155}.rgf .req{color:var(--red)}
 .fhead{font-weight:900;color:var(--navy);font-size:13px;margin:12px 0 2px;border-bottom:2px solid var(--line);padding-bottom:3px}
+.gdChips{margin:12px 0 4px}.gdT{font-size:12px;font-weight:800;color:#0b2a5c;margin-bottom:6px}.gdRow{display:flex;gap:6px;flex-wrap:wrap}.gdC{flex:1;min-width:90px;min-height:46px;border:1.5px solid #cbd5e1;background:#fff;border-radius:12px;font-weight:800;color:#334155;cursor:pointer;font-size:13.5px}.gdC.on{background:#1976d2;border-color:#1976d2;color:#fff}.gdLock{background:#f1f5f9!important;color:#475569}
+.ntcI{border-top:1px solid var(--line);padding:2px 0}.ntcI:first-of-type{border-top:none}.ntcT{display:block;width:100%;text-align:left;background:none;border:none;padding:10px 2px;min-height:46px;font-size:14.5px;color:var(--navy);cursor:pointer;font-family:inherit}.ntcNew{font-size:10.5px;font-weight:900;color:#fff;background:#c62828;padding:2px 7px;border-radius:999px;vertical-align:1px}.ntcX{display:none;font-size:14px;line-height:1.55;padding:0 2px 10px;color:#111827}.ntcI.on .ntcX{display:block}.ntcM{font-size:11.5px;color:var(--muted);font-weight:700;margin-top:6px}
 </style>
 <script src="config.js"></script><script src="ui.js"></script></head>
 <body>
@@ -168,6 +180,8 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
 
   <div class="scr" id="s_home">
     <div class="inst noprint" id="instHome" style="display:none"></div>
+    <div id="ntcBox"></div>
+    <div id="regCard"></div>
     <div id="dBody"></div>
     <div class="pwr"><span>Powered by</span><img src="icons/digit-logo.png" alt="DiGit Software Consultancy"></div>
   </div>
@@ -175,16 +189,21 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
   <div class="scr" id="s_events" style="display:none"><div id="evBody"></div></div>
   <div class="scr" id="s_timetable" style="display:none"><div id="ttBody"></div></div>
   <div class="scr" id="s_profile" style="display:none"><div id="pBody"></div></div>
-  <div class="scr" id="s_performance" style="display:none"><div id="pfBody"></div></div>
   <div class="scr" id="s_fees" style="display:none"><div id="feeBody"></div></div>
+  <div class="scr" id="s_registration" style="display:none"><div id="regBody"></div></div>
 
   <div class="scr" id="s_result" style="display:none">
+    <div class="chips noprint" id="resChips"></div>
+    <div id="rcPane">
     <div id="resList"></div>
     <div class="msg" id="resMsg"></div>
     <div id="cardBar" class="noprint" style="display:none">
       <div class="btnrow"><button class="btn b-green" onclick="window.print()">🖨️ Print / Save as PDF</button><button class="btn b-grey" onclick="backToList()">⬅️ Back to results</button></div>
     </div>
     <div id="fit"></div>
+    </div>
+    <div id="pfPane" style="display:none"><div id="pfBody"></div></div>
+    <div id="pastPane" style="display:none"></div>
   </div>
 </div>
 
@@ -192,14 +211,13 @@ input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px
   <button class="tabBtn active" data-t="home" onclick="openTab('home')"><span class="tabIco">🏠</span>Home</button>
   <button class="tabBtn" data-t="events" onclick="openTab('events')"><span class="tabIco">📅</span>Calendar</button>
   <button class="tabBtn" data-t="timetable" onclick="openTab('timetable')"><span class="tabIco">🗓️</span>Timetable</button>
-  <button class="tabBtn" data-t="profile" onclick="openTab('profile')"><span class="tabIco">👤</span>Profile</button>
-  <button class="tabBtn" data-t="result" onclick="openTab('result')"><span class="tabIco">🎓</span>Result</button>
-  <button class="tabBtn" data-t="performance" onclick="openTab('performance')"><span class="tabIco">📈</span>Progress</button>
   <button class="tabBtn" data-t="fees" onclick="openTab('fees')"><span class="tabIco">💰</span>Fees</button>
+  <button class="tabBtn" data-t="result" onclick="openTab('result')"><span class="tabIco">🎓</span>Result</button>
+  <button class="tabBtn" data-t="profile" onclick="openTab('profile')"><span class="tabIco">👤</span>Profile</button>
 </div>
 </div>
 
-<script src="rc-render.js"></script>
+<script src="rc-render.js?v=35"></script>
 <script>
 const WEB_URL = (window.CVSE_CONFIG && window.CVSE_CONFIG.WEB_URL) || ""; if(!WEB_URL){ document.addEventListener("DOMContentLoaded", function(){ var d=document.createElement("div"); d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#fee2e2;border:2px solid #c62828;color:#7f1d1d;border-radius:12px;padding:14px;font:700 14px Arial"; d.textContent="Setup file (config.js) is missing or empty. Reload the page. If it still shows, tell your admin."; document.body.appendChild(d); }); }
 function ls(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
@@ -212,7 +230,7 @@ function show(el, text, kind){ el.className = 'msg show ' + kind; el.innerText =
 function hide(el){ el.className = 'msg'; }
 
 async function api(action, params, post){
-  let r;
+  let r, sentTk = ls('cvse_stoken');   // S27 (R8): a late answer of an older login cannot end the new one
   if(post) r = await fetch(WEB_URL, {method:'POST', body:JSON.stringify(Object.assign({action:action, token:ls('cvse_stoken')}, params || {}))});
   else{
     let url = WEB_URL + '?action=' + action + '&token=' + encodeURIComponent(ls('cvse_stoken'));
@@ -220,6 +238,7 @@ async function api(action, params, post){
     r = await fetch(url);
   }
   let j = await r.json();
+  if(j && j.code === 'AUTH' && sentTk !== ls('cvse_stoken')) throw new Error('AUTH');
   if(j && j.code === 'AUTH'){ clearStudent(); showLogin('Your session has ended. Please login again.'); throw new Error('AUTH'); }
   if(j && j.code === 'MUSTCHANGE'){ showSetPw(true); throw new Error('AUTH'); }
   return j;
@@ -285,21 +304,28 @@ async function startApp(){
     let r = await api('studenthome');
     if(!r.success){ show($('gMsg'), '❌ ' + (r.error || 'Could not load.'), 'err'); return; }
     HOME = r; hide($('gMsg'));
+    drawNotices();   // S30: 📢
     if(r.school.session){ $('wPill').innerText = 'Session ' + r.school.session; $('wPill').style.display = ''; }
-    document.querySelectorAll('#tabsBar .tabBtn').forEach(b => { let i = tabInfo(b.dataset.t); b.style.opacity = i.open ? '' : '.55'; if(b.dataset.t === 'fees' && !i.open) b.style.display = 'none'; });
-    openTab('home');
+    document.querySelectorAll('#tabsBar .tabBtn').forEach(b => { let i = b.dataset.t === 'result' ? {open:resParts().length > 0} : tabInfo(b.dataset.t); b.style.opacity = i.open ? '' : '.55'; if(b.dataset.t === 'fees' && !i.open) b.style.display = 'none';
+      if(r.limited && b.dataset.t !== 'fees' && b.dataset.t !== 'result') b.style.display = 'none'; });   // S14: a student who left: only Fees + Previous results
+    if(r.nextOnly){ $('tabsBar').style.display = 'none'; show($('gMsg'), 'Welcome! Your class starts in the next session. Please fill the registration form now.', 'info'); openTab('registration'); }   // S16
+    else if(r.limited){ show($('gMsg'), 'You have left the school. Only Fees and Previous results can be opened.', 'info'); openTab(tabInfo('pastresults').open ? 'result' : 'fees'); }
+    else { drawRegCard(); openTab('home'); }
   }catch(e){ if(e.message !== 'AUTH') show($('gMsg'), '❌ Network problem. Check the internet and reload.', 'err'); }
 }
 function tabInfo(k){ return (HOME && HOME.tabs || []).find(t => t.key === k) || {open:true}; }
 function openTab(k){
-  CUR = k;
+  if(k === 'performance'){ RES_CHIP = 'perf'; k = 'result'; }                     // S19: Progress lives inside Result
+  CUR = k; try{ UI.tabOpened(k); }catch(e){}
   document.querySelectorAll('.scr').forEach(s => s.style.display = 'none');
   $('s_' + k).style.display = '';
   document.querySelectorAll('#tabsBar .tabBtn').forEach(b => b.classList.toggle('active', b.dataset.t === k));
   window.scrollTo({top:0});
-  hide($('gMsg'));
-  if(k === 'home') loadDaily(''); else if(k === 'events') loadCal(''); else if(k === 'timetable') loadTT(); else if(k === 'profile') loadProfile(); else if(k === 'performance') loadPerf(''); else if(k === 'result') loadResults(); else if(k === 'fees') loadFees();
+  if(!(k === 'registration' && HOME && HOME.nextOnly)) hide($('gMsg'));
+  if(k === 'registration'){ loadReg(); return; }                                   // S16
+  if(k === 'home') loadDaily(''); else if(k === 'events') loadCal(''); else if(k === 'timetable') loadTT(); else if(k === 'profile') loadProfile(); else if(k === 'result') loadResults(); else if(k === 'fees') loadFees();
 }
+try{ UI.tabsBack({key:'student', home:'home', current:function(){ return CUR || 'home'; }, open:openTab}); }catch(e){}   // S27 (b)
 function lockHtml(m){ return '<div class="lock"><b>🔒</b>' + esc(m || 'This section is not available right now. Please contact the school office.') + '</div>'; }
 function failHtml(retry){ return '<div class="msg show err">❌ Network problem. Please check the internet and <a href="#" onclick="' + retry + ';return false">try again</a>.</div>'; }
 function pc(v){ return v === null || v === undefined ? '-' : v + '%'; }
@@ -378,6 +404,8 @@ function evCard(x){
 }
 
 /* ---------- timetable ---------- */
+// S23 (L3): mobile view = day chips + one card per period; "Whole week" = the full table (small text, names wrap); print = full week
+let TTD = null, TTSEL = '', TTWEEK = false;
 async function loadTT(){
   $('ttBody').innerHTML = '<div class="msg show load">Loading...</div>';
   try{
@@ -385,19 +413,56 @@ async function loadTT(){
     if(!r.success){ $('ttBody').innerHTML = '<div class="msg show err">❌ ' + esc(r.error || 'Could not load.') + '</div>'; return; }
     if(r.closed){ $('ttBody').innerHTML = lockHtml(r.message); return; }
     if(!r.days.length){ $('ttBody').innerHTML = '<div class="empty-note">The timetable of your class is not ready yet.</div>'; return; }
-    let sh = d => d.charAt(0) + d.slice(1, 3).toLowerCase();
-    let h = '<div class="box"><div class="title">🗓️ My Timetable — Class ' + esc(r.className) + '</div><div class="meta">' + esc((HOME && HOME.school.name) || '') + '</div><div class="tw2"><table class="ttab" style="min-width:' + (90 + r.days.length * 80) + 'px"><tr><th>Period</th>' +
-      r.days.map(d => '<th class="' + (d === r.today ? 'tdy' : '') + '">' + sh(d) + '</th>').join('') + '</tr>';
-    r.periods.forEach(p => {
-      let lab = '<td>' + esc(p.label) + (p.time ? '<small>' + esc(p.time) + '</small>' : '') + '</td>';
-      if(!p.teaching){ h += '<tr>' + lab + '<td class="brk" colspan="' + r.days.length + '">🍽️ Break</td></tr>'; return; }
-      h += '<tr>' + lab + r.days.map(d => { let c = (r.cells[d] || {})[p.no]; return '<td class="' + (d === r.today ? 'tdy' : '') + '">' + (c ? esc(c.subject) + (c.teacher ? '<small>' + esc(c.teacher) + '</small>' : '') : '-') + '</td>'; }).join('') + '</tr>';
-    });
-    h += '</table></div><div class="btnrow noprint"><button class="btn b-navy" onclick="printTT()">🖨️ Print Timetable</button></div></div>';
-    $('ttBody').innerHTML = h;
+    TTD = r; TTSEL = ttStartDay(r); drawTT();
   }catch(e){ if(e.message !== 'AUTH') $('ttBody').innerHTML = failHtml('loadTT()'); }
 }
-function printTT(){ document.body.classList.add('ptt'); window.print(); setTimeout(() => document.body.classList.remove('ptt'), 500); }
+const TT_ALL = ['MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY','SUNDAY'];
+function ttSh(d){ return d.charAt(0) + d.slice(1, 3).toLowerCase(); }
+function ttStartDay(r){      // today; Sunday / holiday / no lessons today -> the next school day
+  if(r.today && r.days.indexOf(r.today) > -1 && !r.holiday) return r.today;
+  let i = TT_ALL.indexOf(r.today);
+  for(let k = 1; k <= 7; k++){ let d = TT_ALL[(i + k + 7) % 7]; if(r.days.indexOf(d) > -1) return d; }
+  return r.days[0];
+}
+function ttDay(d){ TTSEL = d; TTWEEK = false; drawTT(); }
+function ttWeek(on){ TTWEEK = on; drawTT(); }
+function ttWeekTable(r){
+  let h = '<div class="tw2"><table class="ttab ttsmall"><tr><th>Period</th>' + r.days.map(d => '<th>' + ttSh(d) + '</th>').join('') + '</tr>';
+  r.periods.forEach(p => {
+    let lab = '<td>' + esc(p.label) + (p.time ? '<small>' + esc(p.time) + '</small>' : '') + '</td>';
+    if(!p.teaching){ h += '<tr>' + lab + '<td class="brk" colspan="' + r.days.length + '">🍽️ Break</td></tr>'; return; }
+    h += '<tr>' + lab + r.days.map(d => { let c = (r.cells[d] || {})[p.no]; return '<td>' + (c ? esc(c.subject) + (c.teacher ? '<small>' + esc(c.teacher) + '</small>' : '') : '-') + '</td>'; }).join('') + '</tr>';
+  });
+  return h + '</table></div>';
+}
+function drawTT(){
+  let r = TTD, d = TTSEL;
+  let h = '<div class="box"><div class="title">🗓️ My Timetable — Class ' + esc(r.className) + '</div><div class="meta">' + esc((HOME && HOME.school.name) || '') + '</div>';
+  if(!TTWEEK){
+    if(d !== r.today && r.today) h += '<div class="meta noprint" style="margin-top:6px">Today: ' + esc(r.holiday ? r.holiday : ttSh(r.today) + (r.days.indexOf(r.today) < 0 ? ' (no school)' : '')) + ' · showing ' + ttSh(d) + '</div>';
+    h += '<div class="ttchips noprint">' + r.days.map(x => '<button class="ttchip' + (x === d ? ' on' : '') + '" data-nofb onclick="ttDay(\'' + x + '\')">' + ttSh(x) + '</button>').join('') + '</div><div class="ttday noprint">';
+    r.periods.forEach(p => {
+      if(!p.teaching){ h += '<div class="ttbrk">🍽️ ' + esc(p.label || 'Break') + (p.time ? ' · ' + esc(p.time) : '') + '</div>'; return; }
+      let c = (r.cells[d] || {})[p.no];
+      h += '<div class="ttcard' + (c ? '' : ' free') + '"><div class="pn">Period ' + p.no + (p.time ? ' · ' + esc(p.time) : '') + '</div><div class="sb">' + (c ? esc(c.subject) : 'Free') + '</div>' + (c && c.teacher ? '<div class="tc">' + esc(c.teacher) + '</div>' : '') + '</div>';
+    });
+    h += '</div><div class="btnrow noprint"><button class="btn b-grey" data-nofb onclick="ttWeek(true)">📋 Whole week</button><button class="btn b-navy" data-nofb onclick="printTT()">🖨️ Print Timetable</button></div>';
+    h += '<div class="ttprint">' + ttWeekTable(r) + '</div>';
+  }else{
+    h += ttWeekTable(r) + '<div class="btnrow noprint"><button class="btn b-grey" data-nofb onclick="ttWeek(false)">📱 Day view</button><button class="btn b-navy" data-nofb onclick="printTT()">🖨️ Print Timetable</button></div>';
+  }
+  $('ttBody').innerHTML = h + '</div>';
+}
+/* S24 (F10): keep 'ptt' until printing is really over – on a phone window.print() returns at once and the preview re-renders when the phone turns,
+   so a timer emptied the page. Remove it on 'afterprint' (fallback: the print media query turning off). */
+function printTT(){
+  document.body.classList.add('ptt');
+  let done = false, mq = window.matchMedia ? window.matchMedia('print') : null;
+  const off = () => { if(done) return; done = true; document.body.classList.remove('ptt'); window.removeEventListener('afterprint', off); if(mq && mq.removeEventListener) mq.removeEventListener('change', mqf); };
+  const mqf = e => { if(!e.matches) setTimeout(off, 300); };
+  window.addEventListener('afterprint', off); if(mq && mq.addEventListener) mq.addEventListener('change', mqf);
+  window.print();
+}
 
 /* ---------- profile ---------- */
 async function loadProfile(){
@@ -407,12 +472,17 @@ async function loadProfile(){
     if(!r.success){ $('pBody').innerHTML = '<div class="msg show err">❌ ' + esc(r.error || 'Could not load.') + '</div>'; return; }
     if(r.closed){ $('pBody').innerHTML = lockHtml(r.message); return; }
     let s = r.student, sc = (HOME && HOME.school) || {};
-    $('pBody').innerHTML = '<div class="box pcard"><div class="avatar">' + esc(String(s.name || 'S').trim().charAt(0).toUpperCase()) + '</div><div class="title" style="margin-bottom:2px">' + esc(s.name) + '</div>' +
+    let ri = tabInfo('registration'), regBtn = ri.open && !(HOME && HOME.limited) ? '<div class="box" id="pRegBox" style="border-left-color:var(--purple)"><div class="title">📝 Registration form</div><div class="meta">The school asks you to fill in or check these details.</div><div class="btnrow"><button class="btn b-purple" onclick="openTab(\'registration\')">Open the registration form</button></div></div>' : '';   // S19
+    $('pBody').innerHTML = regBtn + '<div class="box pcard"><div class="avatar" id="pAvatar">' + esc(String(s.name || 'S').trim().charAt(0).toUpperCase()) + '</div><div class="title" style="margin-bottom:2px">' + esc(s.name) + '</div>' +
       '<div class="meta">Adm ' + esc(s.admissionNo) + ' · Class ' + esc(s.className) + (s.rollNo ? ' · Roll ' + esc(s.rollNo) : '') + '</div><div style="margin-top:8px"><span class="pbadge">Active Student</span></div></div>' +
       '<div class="box"><div class="title">👨‍👩‍👦 Details</div>' + (r.details.map(d => '<div class="drow"><span>' + esc(d.label) + '</span><b>' + esc(d.value) + '</b></div>').join('') || '<div class="meta">No details on record.</div>') +
       '<div class="meta" style="margin-top:10px">Something wrong here? Please tell the school office.</div></div>' +
       '<div class="box"><div class="title">🔑 Password</div><div class="meta">Change the password you use to login.</div><div id="pwOk" class="msg"></div><div class="btnrow"><button class="btn b-purple" onclick="showSetPw(false)">Change password</button></div></div>' +
       '<div class="box"><div class="school">' + (sc.logo ? '<img src="' + esc(sc.logo) + '" alt="">' : '') + '<div><b>' + esc(sc.name || '') + '</b><div class="meta">' + (sc.session ? 'Session ' + esc(sc.session) : '') + '</div></div></div></div>';
+    if(r.hasPhoto) api('studentphoto', {}).then(x => {           // S17: the photo taken by the school
+      let a = $('pAvatar'); if(!a || !x || !x.success || !x.photo) return;
+      a.outerHTML = '<img id="pPhoto" src="' + esc(x.photo) + '" alt="My photo" style="width:96px;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:2px solid #e3f2fd;display:block;margin:0 auto 8px">';
+    }).catch(() => {});
   }catch(e){ if(e.message !== 'AUTH') $('pBody').innerHTML = failHtml('loadProfile()'); }
 }
 
@@ -445,18 +515,55 @@ async function loadPerf(month){
 }
 
 /* ---------- results ---------- */
-async function loadResults(){
+/* S19: Result = three parts: Report card | Monthly progress | Previous results. Each part keeps its own Student Access switch;
+   a part closed by the school is not shown. The unpaid-fees lock closes only the report card (it shows the lock message). */
+var RES_CHIP = '';
+function resParts(){
+  let lim = HOME && HOME.limited, out = [], rc = tabInfo('result');
+  if(!lim && (rc.open || rc.source === 'auto')) out.push(['cards', '🎓 Report card']);
+  if(!lim && tabInfo('performance').open) out.push(['perf', '📈 Monthly progress']);
+  if(tabInfo('pastresults').open) out.push(['past', '📜 Previous results']);
+  return out;
+}
+function loadResults(){
+  let parts = resParts();
+  if(!parts.length){ $('resChips').innerHTML = ''; showPane('cards'); backToList(true); $('resList').innerHTML = lockHtml(tabInfo('result').message || tabInfo('performance').message); return; }
+  if(!parts.some(x => x[0] === RES_CHIP)) RES_CHIP = parts[0][0];
+  $('resChips').innerHTML = parts.length > 1 ? parts.map(x => '<button class="chip' + (x[0] === RES_CHIP ? ' on' : '') + '" data-c="' + x[0] + '" onclick="resChip(\'' + x[0] + '\')">' + x[1] + '</button>').join('') : '';
+  resChip(RES_CHIP);
+}
+function showPane(c){ $('rcPane').style.display = c === 'cards' ? '' : 'none'; $('pfPane').style.display = c === 'perf' ? '' : 'none'; $('pastPane').style.display = c === 'past' ? '' : 'none'; }
+function resChip(c){
+  RES_CHIP = c; showPane(c);
+  document.querySelectorAll('#resChips .chip').forEach(b => b.classList.toggle('on', b.dataset.c === c));
+  if(c === 'cards') loadCards(); else if(c === 'perf') loadPerf(''); else loadPast();
+}
+async function loadCards(){
   backToList(true);
   $('resList').innerHTML = '<div class="msg show load">Loading...</div>';
   try{
-    let r = await api('studentresults');
-    if(!r.success){ $('resList').innerHTML = '<div class="msg show err">❌ ' + esc(r.error || 'Could not load.') + '</div>'; return; }
-    if(r.closed){ $('resList').innerHTML = lockHtml(r.message); return; }
-    if(!r.reports.length){ $('resList').innerHTML = '<div class="empty-note">' + esc(r.message) + '</div>'; return; }
-    $('resList').innerHTML = '<div class="box"><div class="title">🎓 My Report Cards</div>' + r.reports.map(x => x.available
+    let r = await api('studentresults'), h = '';
+    if(!r.success) h += '<div class="msg show err">❌ ' + esc(r.error || 'Could not load.') + '</div>';
+    else if(r.closed) h += lockHtml(r.message);
+    else if(!r.reports.length) h += '<div class="empty-note">' + esc(r.message) + '</div>';
+    else h += '<div class="box"><div class="title">🎓 My Report Cards</div>' + r.reports.map(x => x.available
       ? '<div class="btnrow"><button class="btn b-navy" onclick="openCard(\'' + esc(x.reportId) + '\')">📄 ' + esc(x.name) + '</button></div>'
       : '<div class="lock" style="margin-top:10px;padding:12px"><b style="font-size:20px">🔒</b>' + esc(x.name) + '<br><span style="font-weight:600">' + esc(x.message) + '</span></div>').join('') + '</div>';
-  }catch(e){ if(e.message !== 'AUTH') $('resList').innerHTML = failHtml('loadResults()'); }
+    $('resList').innerHTML = h;
+  }catch(e){ if(e.message !== 'AUTH') $('resList').innerHTML = failHtml('loadCards()'); }
+}
+// S14: results of past years (filled at every promotion)
+async function loadPast(){
+  $('pastPane').innerHTML = '<div class="msg show load">Loading...</div>';
+  try{
+    let pr = await api('studentpastresults'), h = '';
+    if(!pr.success) h = '<div class="msg show err">❌ ' + esc(pr.error || 'Could not load.') + '</div>';
+    else if(pr.closed) h = lockHtml(pr.message);
+    else h = '<div class="box"><div class="title">📜 Previous results</div>' + (pr.results.length
+        ? pr.results.map(x => '<div class="pline" style="border-top:1px solid #e5e7eb;padding:8px 0"><b>' + esc(x.session) + ' · Class ' + esc(x.cls) + '</b><br>' + esc(x.report || 'Result') + ': <b>' + esc(x.result || '-') + '</b>' + (x.percent !== '' ? ' · ' + esc(x.percent) + '%' : '') + (x.grade ? ' · Grade ' + esc(x.grade) : '') + '</div>').join('')
+        : '<div class="meta">' + esc(pr.message) + '</div>') + '</div>';
+    $('pastPane').innerHTML = h;
+  }catch(e){ if(e.message !== 'AUTH') $('pastPane').innerHTML = failHtml('loadPast()'); }
 }
 async function openCard(id){
   show($('resMsg'), 'Opening your report card...', 'load');
@@ -464,12 +571,14 @@ async function openCard(id){
     let r = await api('studentreportcard', {reportId:id});
     if(r.closed){ hide($('resMsg')); $('resList').innerHTML = lockHtml(r.message); return; }
     if(!r.success){ show($('resMsg'), '❌ ' + (r.error || 'Could not open.'), 'err'); return; }
-    hide($('resMsg')); $('resList').style.display = 'none'; $('cardBar').style.display = '';
+    hide($('resMsg')); $('resList').style.display = 'none'; $('cardBar').style.display = ''; try{ UI.innerOpen(function(){ backToList(); }); }catch(e){}   // S27 (R7): Back = the report list
     $('fit').innerHTML = rcCardsHtml(r, r.students); rcFit($('fit'));
+    if(window.UI && UI.fillSigns) UI.fillSigns($('fit'), '', 'student');   // S23 (L4)
     window.scrollTo({top:0});
+    rcPhotos($('fit'), () => api('studentphoto', {}).then(x => { let o = {}; if(x && x.success && x.photo) o[r.students[0].admissionNo] = x.photo; return {photos:o}; }));   // S17: own photo
   }catch(e){ if(e.message !== 'AUTH') show($('resMsg'), '❌ Network problem. Please try again.', 'err'); }
 }
-function backToList(quiet){ $('fit').innerHTML = ''; $('cardBar').style.display = 'none'; $('resList').style.display = ''; if(!quiet) hide($('resMsg')); }
+function backToList(quiet){ try{ UI.innerClosed(); }catch(e){} $('fit').innerHTML = ''; $('cardBar').style.display = 'none'; $('resList').style.display = ''; if(!quiet) hide($('resMsg')); }
 window.addEventListener('resize', () => { if($('fit').innerHTML) rcFit($('fit')); });
 window.addEventListener('beforeprint', () => { $('fit').querySelectorAll('.cw').forEach(c => { c.style.width = ''; c.style.height = ''; }); });
 window.addEventListener('afterprint', () => { if($('fit').innerHTML) rcFit($('fit')); });
@@ -492,9 +601,16 @@ async function loadFees(){
     else if(s.totalDue <= 0) h += '<div class="msg show ok" style="margin:6px 0">✅ All fees are paid. Thank you!</div>';
     if(s.nextDue) h += '<div class="meta">Next: <b>' + esc(s.nextDue.label) + '</b>' + (s.nextDue.due ? ' · due ' + esc(s.nextDue.due) : '') + ' · ' + frs(s.nextDue.amount, d) + '</div>';
     h += '<div class="meta" style="margin-top:8px">Fees are paid at the school office. This page shows your account.</div></div>';
+    if(r.nodues){                                   // S32: No Dues certificate (switched on in Student App Access)
+      let n = r.nodues;
+      h += '<div class="box" style="border-left-color:var(--green)"><div class="title">📄 No Dues certificate</div>' + (n.clear
+        ? '<div class="meta">All fees are paid up to <b>' + esc(n.upText) + '</b>. You can print or save the certificate.</div><div class="btnrow"><button class="btn b-green" data-nofb onclick="openNoDues()" style="background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff">📄 Get the No Dues certificate</button></div>'
+        : '<div class="msg show warn" style="margin:6px 0">Fees of <b>' + frs(n.owed, d) + '</b> are pending up to ' + esc(n.upText) + '. The certificate can be printed after they are paid at the school office.</div>') + '</div>';
+    }
     if(s.previous > 0 || s.fine > 0){
       h += '<div class="box"><div class="title">Other amounts</div>' + (s.previous > 0 ? '<div class="frow"><div class="l"><b>Previous dues</b><small>Brought forward from earlier</small></div><div class="r"><b>' + frs(s.previous, d) + '</b></div></div>' : '') +
-        (s.fine > 0 ? '<div class="frow"><div class="l"><b>Late fine so far</b></div><div class="r"><b>' + frs(s.fine, d) + '</b></div></div>' : '') + '</div>';
+        (s.fine > 0 ? ((r.fines || []).filter(f => f.unpaid > 0).map(f => '<div class="frow"><div class="l"><b>Late fine – ' + esc(f.label) + '</b><small>' + (f.due ? 'Due ' + esc(f.due) : '') + (f.paid > 0 ? ' · paid ' + frs(f.paid, d) : '') + (f.waived > 0 ? ' · waived ' + frs(f.waived, d) : '') + '</small></div><div class="r"><b>' + frs(f.unpaid, d) + '</b></div></div>').join('') ||
+          '<div class="frow"><div class="l"><b>Late fine so far</b></div><div class="r"><b>' + frs(s.fine, d) + '</b></div></div>') : '') + '</div>';   // S11: late fine month by month
     }
     if(r.siblingOff > 0 || r.concessionOff > 0){
       h += '<div class="box"><div class="title">🎁 Discounts you get</div>' +
@@ -514,9 +630,138 @@ async function loadFees(){
   }catch(e){ if(e.message !== 'AUTH') $('feeBody').innerHTML = failHtml('loadFees()'); }
 }
 function openReceipt(no){ window.open('fees-receipt.html?stu=1&no=' + encodeURIComponent(no), '_blank'); }
+function openNoDues(){ window.open('nodues.html?stu=1', '_blank'); }   // S32
 
 /* ---------- install help ---------- */
 var DEFER = null;
+/* ---------- S16: registration form (parents) ---------- */
+var REG = null, REGP = 1;
+/* S30 (stage 4): 📢 notices at the top of Home. A tap on a title opens it (and it is no longer new on this phone);
+   the 📢 icon opens Home and every notice. */
+function ntcWho(){ return 's_' + ls('cvse_sadm'); }
+function drawNotices(openAll){
+  let list = (HOME && HOME.notices) || [], box = $('ntcBox');
+  try{ UI.bell({who:ntcWho(), list:list, open:function(){ if(CUR !== 'home') openTab('home'); drawNotices(true); setTimeout(function(){ $('ntcBox').scrollIntoView({block:'start', behavior:'smooth'}); }, 80); }, before:document.querySelector('.btn-logout')}); }catch(e){}
+  if(!list.length){ box.innerHTML = ''; return; }
+  let seen = []; try{ seen = JSON.parse(localStorage.getItem('cvse_keep_ntc_' + ntcWho().toLowerCase()) || '[]') || []; }catch(e){}
+  box.innerHTML = '<div class="box ntc" style="border-left-color:var(--red)"><div class="title">📢 Notices</div>' + list.map(n => {
+    let isNew = seen.indexOf(String(n.id)) < 0, open = openAll === true;
+    return '<div class="ntcI' + (open ? ' on' : '') + '" id="ntc_' + esc(n.id) + '"><button type="button" class="ntcT" data-nofb onclick="ntcOpen(\'' + esc(n.id) + '\')">' + (n.pinned ? '📌 ' : '') + '<b>' + esc(n.title) + '</b>' + (isNew ? ' <span class="ntcNew">NEW</span>' : '') + '</button>' +
+      '<div class="ntcX">' + esc(n.text).replace(/\n/g, '<br>') + '<div class="ntcM">' + esc(n.byName || '') + ' · until ' + esc(n.until || '') + '</div></div></div>';
+  }).join('') + '</div>';
+  if(openAll === true){ try{ UI.bellSeen(ntcWho(), list.map(n => n.id)); }catch(e){} }
+}
+function ntcOpen(id){
+  let el = $('ntc_' + id); if(!el) return;
+  el.classList.toggle('on');
+  try{ UI.bellSeen(ntcWho(), [id]); }catch(e){}
+  let t = el.querySelector('.ntcNew'); if(t) t.remove();
+}
+function drawRegCard(){
+  let i = tabInfo('registration');
+  $('regCard').innerHTML = i.open && !(HOME && HOME.limited) ? '<div class="box" style="border-left-color:var(--purple)"><div class="title">📝 Registration form</div><div class="meta">The school asks parents to fill in or check the student\'s details.</div><div class="btnrow"><button class="btn b-purple" onclick="openTab(\'registration\')">Open the registration form</button></div></div>' : '';
+}
+async function loadReg(msg){
+  $('regBody').innerHTML = '<div class="msg show load">Loading the form...</div>';
+  try{
+    let r = await api('regget');
+    if(!r.success){ $('regBody').innerHTML = '<div class="msg show err">❌ ' + esc(r.error || 'Could not load.') + '</div>'; return; }
+    if(r.closed){ $('regBody').innerHTML = lockHtml(r.message) + regBack(); return; }
+    REG = r; REGP = r.editable ? (r.step >= 4 && r.status === 'DRAFT' ? 5 : Math.min((r.step || 0) + 1, 4)) : 0;
+    drawReg(msg);
+  }catch(e){ if(e.message !== 'AUTH') $('regBody').innerHTML = failHtml('loadReg()'); }
+}
+function regBack(){ return HOME && HOME.nextOnly ? '' : '<div class="btnrow noprint"><button class="btn b-grey" onclick="openTab(\'home\')">⬅️ Back to Home</button></div>'; }
+function regOpts(list, cur){
+  let a = ((REG.lists || {})[list] || []).filter(o => !o.hidden || o.v === cur);
+  let h = '<option value="">Choose</option>' + a.map(o => '<option' + (o.v === cur ? ' selected' : '') + '>' + esc(o.v) + '</option>').join('');
+  if(cur && !a.some(o => o.v === cur)) h += '<option selected>' + esc(cur) + '</option>';
+  return h;
+}
+function regInput(f){
+  let id = 'r_' + f.key, v = f.value || '', dis = f.mode === 'VIEW' ? ' disabled' : '', h = '<div class="rgf"' + (f.key === 'CorrespondenceAddress' ? ' id="rgCorr"' : '') + '><label for="' + id + '">' + esc(f.label) + (f.req ? ' <span class="req">*</span>' : '') + '</label>';
+  switch(f.type){
+    case 'date': h += '<input id="' + id + '" data-date inputmode="numeric" maxlength="10" placeholder="DD-MM-YYYY" value="' + esc(v) + '"' + dis + '>'; break;
+    case 'mobile': h += '<input id="' + id + '" inputmode="numeric" maxlength="10" placeholder="10 digits" value="' + esc(v) + '"' + dis + ' oninput="this.value=this.value.replace(/\\D/g,\'\').substring(0,10)">'; break;
+    case 'email': h += '<input id="' + id + '" type="email" value="' + esc(v) + '"' + dis + '>'; break;
+    case 'area': h += '<textarea id="' + id + '" maxlength="' + (f.max || 300) + '"' + dis + '>' + esc(v) + '</textarea>'; break;
+    case 'list': h += '<select id="' + id + '"' + dis + '>' + regOpts(f.list, v) + '</select>'; break;
+    case 'yesno': h += '<select id="' + id + '"' + dis + (f.key === 'SameAddress' ? ' onchange="regSame()"' : '') + '><option value="">Choose</option><option value="YES"' + (v === 'YES' ? ' selected' : '') + '>Yes</option><option value="NO"' + (v === 'NO' ? ' selected' : '') + '>No</option></select>'; break;
+    case 'aadhaar': h += '<input id="' + id + '" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="' + (f.has ? esc(f.masked) + ' (given) – type 12 digits only to change it' : '12 digits (optional)') + '"' + dis + ' oninput="this.value=this.value.replace(/[^0-9 ]/g,\'\')"><div class="meta">Kept safely by the school. Shown only as the last 4 digits.</div>'; break;
+    default: h += '<input id="' + id + '" maxlength="' + (f.max || 100) + '" value="' + esc(v) + '"' + dis + '>';
+  }
+  if(f.mode === 'REQUEST') h += '<div class="rgnote">A change here is checked by the school with the birth certificate / documents.</div>';
+  if(f.mode === 'VIEW') h += '<div class="meta">Only the school can change this.</div>';
+  if(f.refused !== undefined) h += '<div class="rgref">Not accepted last time' + (f.refused ? ': ' + esc(f.refused) : '') + '</div>';
+  return h + '</div>';
+}
+// S23 (L15): school bus wish (only a request; the office gives the bus)
+function regBus(){
+  let b = REG.bus; if(!b) return '';
+  return '<div class="rgf"><label for="r__Bus">🚌 School bus</label><select id="r__Bus"><option value="">Choose</option><option value="NO"' + (b.value === 'NO' ? ' selected' : '') + '>Not needed</option>' +
+    b.routes.map(r => '<option value="' + esc(r) + '"' + (b.value === r ? ' selected' : '') + '>Needed – ' + esc(r) + '</option>').join('') + '</select><div class="meta">Choose your area / stop. The school confirms the bus and the bus fee.</div></div>';
+}
+function regSame(){ let e = $('r_SameAddress'), c = $('rgCorr'); if(e && c) c.style.display = e.value === 'YES' ? 'none' : ''; }
+function regSummary(){
+  return REG.parts.map(p => '<div class="box"><div class="title" style="font-size:15px">' + p.n + '. ' + esc(p.name) + '</div>' +
+    p.fields.map(f => '<div class="drow"><span>' + esc(f.label) + '</span><b>' + esc(f.key === 'Aadhaar' ? (f.masked || '—') : (f.value || '—')) + '</b></div>').join('') + (p.n === 3 && REG.bus ? '<div class="drow"><span>🚌 School bus</span><b>' + esc(REG.bus.value === 'NO' ? 'Not needed' : (REG.bus.value || '—')) + '</b></div>' : '') + '</div>').join('') +
+    (REG.note ? '<div class="box"><div class="title" style="font-size:15px">💬 Note to the office</div><div class="meta">' + esc(REG.note) + '</div></div>' : '');
+}
+function drawReg(msg){
+  let r = REG, done = Math.min(r.step || 0, 4), st = r.status;
+  let h = '<div class="box" style="border-left-color:var(--purple)"><div class="title">📝 Registration form</div><div class="meta">' + esc(r.student.name) + ' · Class ' + esc(r.student.className) + ' · Adm No ' + esc(r.student.admissionNo) + '</div>' +
+    '<div class="rgbar"><i style="width:' + (st === 'SUBMITTED' || st === 'ACCEPTED' || st === 'PARTLY' ? 100 : done * 25) + '%"></i></div><div class="meta"><b>' + esc(r.statusText) + '</b>' + (r.editable ? ' · ' + done + ' of 4 parts saved' : '') + (r.lastDate ? ' · Last date ' + esc(r.lastDate) : '') + '</div></div>';
+  if(msg) h += '<div class="msg show ok">✅ ' + esc(msg) + '</div>';
+  if(st === 'SUBMITTED') h += '<div class="msg show info">⏳ Waiting for the school to check. Sent on ' + esc(r.submittedAt) + '. The form is locked now.</div>' + regSummary();
+  else if(st === 'ACCEPTED' || st === 'PARTLY'){
+    h += '<div class="msg show ok">✅ ' + (st === 'PARTLY' ? 'Partly accepted' : 'Accepted') + ' by the school on ' + esc(r.decidedAt) + '.</div>';
+    if(r.notAccepted.length) h += '<div class="msg show warn">Not accepted:\n' + r.notAccepted.map(x => '• ' + x.label + (x.why ? ' – ' + x.why : '')).join('\n') + '</div>';
+    h += '<div class="meta" style="margin:0 4px 10px">If you find a mistake, please ask the school office to open the form again.</div>' + regSummary();
+  }
+  else if(!r.editable) h += '<div class="msg show warn">Registration closed' + (r.lastDate ? ' on ' + esc(r.lastDate) : '') + '. Please contact the school office.</div>' + regSummary();
+  else {
+    if(st === 'REJECTED') h += '<div class="msg show err">The school returned the form: ' + esc(r.reason) + '\nPlease correct it and send it again.</div>';
+    if(st === 'REOPENED') h += '<div class="msg show info">The school opened the form again. Please check every part and send it again.</div>';
+    if(st === '' ) h += '<div class="msg show info">Please check what the school already has, fill in what is missing, and tap "Save and continue" on each part. Fields with <b style="color:var(--red)">*</b> are compulsory. Nothing changes in the school record until the school accepts it.</div>';
+    h += '<div class="chips">' + [1, 2, 3, 4, 5].map(n => { let ok = n <= done + 1 && (n < 5 || done >= 4);
+      return '<button class="chip' + (REGP === n ? ' on' : '') + '"' + (ok ? ' onclick="REGP=' + n + ';drawReg()"' : ' disabled style="opacity:.45"') + '>' + (n < 5 ? (n <= done ? '✓ ' : '') + 'Part ' + n : 'Check + Send') + '</button>'; }).join('') + '</div>';
+    if(REGP <= 4){
+      let p = r.parts[REGP - 1];
+      h += '<div class="box"><div class="title">Part ' + p.n + ' of 4 · ' + esc(p.name) + '</div>' + (p.fields.length ? p.fields.map(regInput).join('') : '<div class="meta">Nothing to fill in this part.</div>') + (p.n === 3 ? regBus() : '') +
+        (REGP === 4 ? '<div class="rgf"><label for="r_note">Note to the office (optional)</label><textarea id="r_note" maxlength="500" placeholder="For example: please correct the spelling of the name">' + esc(r.note || '') + '</textarea></div>' : '') +
+        '<div class="btnrow"><button class="btn b-green" id="rgSave" onclick="regSave()">💾 Save and continue</button></div><div class="msg" id="regMsg"></div></div>';
+    } else {
+      h += '<div class="msg show info">Please check everything once more. After "Send to the school" the form is locked until the school has checked it.</div>' + regSummary() +
+        '<div class="box"><div class="btnrow"><button class="btn b-green" id="rgSend" onclick="regSubmit()">✅ Send to the school</button></div><div class="msg" id="regMsg"></div></div>';
+    }
+  }
+  $('regBody').innerHTML = h + regBack();
+  regSame(); gdInit('r_');
+  if(window.UI && UI.enhanceDates) UI.enhanceDates($('regBody'));
+  window.scrollTo({top:0});
+}
+async function regSave(){
+  let p = REG.parts[REGP - 1], d = {}, b = $('rgSave'), m = $('regMsg');
+  p.fields.forEach(f => { if(f.mode === 'VIEW') return; let e = $('r_' + f.key); if(e) d[f.key] = e.value.trim(); });
+  if(p.n === 3 && $('r__Bus')) d._Bus = $('r__Bus').value;          // S23 (L15)
+  let params = {part:p.n, data:JSON.stringify(d)};
+  if(REGP === 4) params.note = $('r_note').value.trim();
+  b.disabled = true; show(m, 'Saving... please wait', 'load');
+  try{
+    let r = await api('regsave', params, true);
+    if(!r.success || r.closed){ show(m, '❌ ' + (r.error || r.message || 'Could not save.'), 'err'); b.disabled = false; return; }
+    REG = r; REGP = p.n < 4 ? p.n + 1 : 5; drawReg(r.message);
+  }catch(e){ if(e.message !== 'AUTH'){ show(m, '❌ Network problem. Nothing was saved. Try again.', 'err'); b.disabled = false; } }
+}
+async function regSubmit(){
+  if(window.UI && UI.ask && !(await UI.ask('Send the form to the school now? You cannot change it after sending.', 'Yes, send it'))) return;
+  let b = $('rgSend'), m = $('regMsg'); b.disabled = true; show(m, 'Sending... please wait', 'load');
+  try{
+    let r = await api('regsubmit', {}, true);
+    if(!r.success || r.closed){ show(m, '❌ ' + (r.error || r.message || 'Could not send.'), 'err'); b.disabled = false; return; }
+    REG = r; REGP = 0; drawReg(r.message);
+  }catch(e){ if(e.message !== 'AUTH'){ show(m, '❌ Network problem. Nothing was sent. Try again.', 'err'); b.disabled = false; } }
+}
 function isStandalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
 function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent); }
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); DEFER = e; drawInstall(); });
@@ -543,5 +788,36 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){ navigator.se
 
 drawInstall();
 if(ls('cvse_stoken') && ls('cvse_sadm')) startApp(); else showLogin('');
+
+/* S23 (L14): "Guardian is: Father · Mother · Other person" – Father / Mother copies their details into the guardian fields */
+var GD = {}, GD_K = ['Name','Education','Occupation','Department','Mobile'];
+function gdInit(px){
+  var gn = document.getElementById(px + 'GuardianName'); if(!gn || gn.disabled || document.getElementById(px + 'gdChips')) return;
+  var lab = document.querySelector('label[for="' + px + 'GuardianName"]'); if(!lab) return;
+  var d = document.createElement('div'); d.id = px + 'gdChips'; d.className = 'gdChips';
+  d.innerHTML = '<div class="gdT">Guardian is</div><div class="gdRow">' + [['F','👨 Father'],['M','👩 Mother'],['O','🧑 Other person']].map(function(x){ return '<button type="button" data-nofb class="gdC" data-m="' + x[0] + '" onclick="gdPick(\'' + px + '\',\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>';
+  lab.parentNode.insertBefore(d, lab);
+  var g = function(id){ var e = document.getElementById(px + id); return e ? e.value.trim() : ''; };
+  var rel = g('GuardianRelation').toUpperCase(), nm = g('GuardianName').toUpperCase(), m = '';
+  if(rel === 'FATHER' && (!nm || nm === g('FatherName').toUpperCase())) m = 'F';
+  else if(rel === 'MOTHER' && (!nm || nm === g('MotherName').toUpperCase())) m = 'M';
+  else if(nm) m = 'O';
+  ['Father','Mother'].forEach(function(w){ GD_K.forEach(function(k){ var e = document.getElementById(px + w + k); if(e) e.addEventListener('input', function(){ gdCopy(px); }); }); });
+  gdPick(px, m, true);
+}
+function gdPick(px, m, first){
+  var was = GD[px]; GD[px] = m;
+  document.querySelectorAll('#' + px + 'gdChips .gdC').forEach(function(b){ b.classList.toggle('on', b.dataset.m === m); });
+  var lock = m === 'F' || m === 'M';
+  GD_K.concat(['Relation']).forEach(function(k){ var e = document.getElementById(px + 'Guardian' + k); if(e){ e.readOnly = lock; e.classList.toggle('gdLock', lock); } });
+  if(lock) gdCopy(px);
+  else if(!first && m === 'O' && (was === 'F' || was === 'M')) GD_K.concat(['Relation']).forEach(function(k){ var e = document.getElementById(px + 'Guardian' + k); if(e) e.value = ''; });
+}
+function gdCopy(px){
+  var m = GD[px]; if(m !== 'F' && m !== 'M') return;
+  var w = m === 'F' ? 'Father' : 'Mother';
+  GD_K.forEach(function(k){ var s = document.getElementById(px + w + k), e = document.getElementById(px + 'Guardian' + k); if(s && e) e.value = s.value; });
+  var r = document.getElementById(px + 'GuardianRelation'); if(r) r.value = w;
+}
 </script>
 </body></html>
